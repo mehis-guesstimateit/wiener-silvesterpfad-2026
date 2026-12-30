@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wiener Silvesterpfad 2026 — Interaktiivne kaart &amp; söögikohad</title>
-  <meta name="description" content="Viini aastavahetuse Wiener Silvesterpfad 2026 (31.12.2026, 14:00–02:00) interaktiivne kaart: 8 lava, 10 söögikohta, 12 U-Bahn jaama, sissepääsud, esmaabi ja Google Mapsi lingid." />
-  <meta property="og:title" content="Wiener Silvesterpfad 2026 — Interaktiivne kaart" />
-  <meta property="og:description" content="Kõik 8 programmiasukohta, 10 parimat söögikohta, metroojaamad (sh Stephansplatzi sulgemisinfo), sissepääsud, esmaabi ja Google Mapsi lingid." />
+  <title>Wiener Silvesterpfad 2026 — Ajakava &amp; interaktiivne kaart</title>
+  <meta name="description" content="Viini aastavahetuse Wiener Silvesterpfad 2026 (31.12.2026, 14:00–02:00) interaktiivne kaart: 8 lava täpsed ajakavad, iseloomulikud animatsioonid, kellajoon, metroojaamad ja Google Mapsi lingid." />
+  <meta property="og:title" content="Wiener Silvesterpfad 2026 — Ajakava &amp; interaktiivne kaart" />
+  <meta property="og:description" content="Kõik 8 programmiasukohta koos täpse 2026 ajakava, animatsioonide, metrooinfo ja Google Mapsi linkidega." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#5d255f" />
 
-  <!-- Leaflet CSS (real interactive Vienna street map) -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -34,6 +33,7 @@
       --warn-bg: #fef3c7;
       --warn-border: #f59e0b;
       --warn-text: #92400e;
+      --ok-bg: #dcfce7;
       --ok-text: #15803d;
       --danger: #dc2626;
       --shadow: 0 4px 18px rgba(34, 12, 46, 0.08);
@@ -53,14 +53,13 @@
       --warn-bg: #3b2608;
       --warn-border: #f59e0b;
       --warn-text: #fcd34d;
+      --ok-bg: #143622;
       --ok-text: #4ade80;
       --danger: #ef4444;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -144,6 +143,7 @@
     .pill-brand { background: #5d255f; color: #fff; }
     .pill-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .pill-live { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-text); }
 
     h1 {
       margin: 4px 0 2px;
@@ -152,11 +152,7 @@
       letter-spacing: -0.02em;
     }
 
-    .subtitle {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); }
 
     .header-actions {
       display: flex;
@@ -185,7 +181,7 @@
       justify-content: center;
       gap: 5px;
       text-decoration: none;
-      transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.12s ease;
       white-space: nowrap;
     }
 
@@ -199,11 +195,7 @@
       color: var(--brand-fg);
     }
 
-    .btn-sm {
-      padding: 5px 9px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
 
     .count-badge {
       display: inline-flex;
@@ -217,6 +209,63 @@
       color: #fff;
       font-size: 11px;
       font-weight: 700;
+    }
+
+    /* Time Scrubber Bar */
+    .timeline-bar {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 860px) {
+      .timeline-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+    }
+
+    .timeline-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--brand-bright);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 8px;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .timeline-slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 200px;
+    }
+
+    .timeline-slider-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--brand-bright);
+      cursor: pointer;
+    }
+
+    .time-quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
     }
 
     /* Filter & Search Bar */
@@ -260,13 +309,8 @@
       transition: opacity 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .layer-chip.is-active {
-      box-shadow: inset 0 0 0 2px var(--brand-bright);
-    }
-
-    .layer-chip:not(.is-active) {
-      opacity: 0.48;
-    }
+    .layer-chip.is-active { box-shadow: inset 0 0 0 2px var(--brand-bright); }
+    .layer-chip:not(.is-active) { opacity: 0.48; }
 
     .dot {
       width: 10px;
@@ -279,14 +323,8 @@
 
     .dot-sq { border-radius: 3px; }
 
-    .search-box {
-      position: relative;
-      width: 100%;
-    }
-
-    @media (min-width: 900px) {
-      .search-box { width: 290px; flex-shrink: 0; }
-    }
+    .search-box { position: relative; width: 100%; }
+    @media (min-width: 900px) { .search-box { width: 270px; flex-shrink: 0; } }
 
     .search-box input {
       width: 100%;
@@ -298,10 +336,7 @@
       font-size: 13px;
     }
 
-    .search-box input:focus {
-      outline: 2px solid var(--brand-bright);
-      outline-offset: 1px;
-    }
+    .search-box input:focus { outline: 2px solid var(--brand-bright); outline-offset: 1px; }
 
     .search-box svg {
       position: absolute;
@@ -312,7 +347,7 @@
       pointer-events: none;
     }
 
-    /* Main Layout */
+    /* Main Grid */
     .main-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -321,12 +356,9 @@
     }
 
     @media (min-width: 1024px) {
-      .main-grid {
-        grid-template-columns: minmax(0, 1.85fr) minmax(340px, 1fr);
-      }
+      .main-grid { grid-template-columns: minmax(0, 1.75fr) minmax(360px, 1fr); }
     }
 
-    /* Map Card */
     .map-card { overflow: hidden; }
 
     .map-toolbar {
@@ -340,36 +372,27 @@
       font-size: 12px;
     }
 
-    .map-quick-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .map-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     #map {
       width: 100%;
-      height: 58dvh;
+      height: 54dvh;
       min-height: 360px;
-      max-height: 620px;
+      max-height: 560px;
       z-index: 1;
       background: #e9e4ee;
     }
 
-    #map.map-dark-tiles {
-      background: #1a1622;
-    }
-
+    #map.map-dark-tiles { background: #1a1622; }
     #map.map-dark-tiles .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(195deg) brightness(92%) contrast(94%) saturate(85%);
     }
 
-    @media (min-width: 1024px) {
-      #map { height: 540px; max-height: 560px; }
-    }
-
-    /* Custom Leaflet Markers */
+    /* =========================================================================
+       CUSTOM ANIMATED STAGE MARKERS & BESPOKE STAGE SCENE ANIMATIONS
+       ========================================================================= */
     .sp-marker {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -378,106 +401,245 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .sp-marker:hover {
-      transform: scale(1.15);
-    }
-
+    .sp-marker:hover { transform: scale(1.14); }
     .sp-marker.is-selected {
-      transform: scale(1.22);
-      box-shadow: 0 0 0 4px #fde047, 0 4px 14px rgba(0, 0, 0, 0.5);
+      transform: scale(1.18);
+      box-shadow: 0 0 0 4px #fde047, 0 5px 16px rgba(0, 0, 0, 0.55);
     }
 
-    .sp-stage {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: #c026d3;
+    /* Stage marker pill: Number + mini animated emblem */
+    .sp-stage-pin {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #d946ef 0%, #6d2870 100%);
       color: #ffffff;
       border: 2.5px solid #ffffff;
-      font-size: 14px;
+      flex-direction: column;
+      gap: 0;
+      overflow: visible;
+    }
+
+    .sp-stage-pin.is-sleeping {
+      background: linear-gradient(145deg, #64748b 0%, #334155 100%);
+      opacity: 0.88;
+    }
+
+    .sp-stage-num {
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #1c0c22;
+      color: #fde047;
+      border: 2px solid #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .sp-stage-live-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #4ade80;
+      border: 2px solid #fff;
+      animation: livePulse 1.8s ease-out infinite;
     }
 
     .sp-food {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       background: #f59e0b;
       color: #1f1300;
       border: 2px solid #ffffff;
     }
 
-    .sp-food-sitdown {
-      background: #fb923c;
-    }
-
     .sp-transit {
-      width: 24px;
-      height: 24px;
+      width: 23px;
+      height: 23px;
       border-radius: 5px;
       background: #ffffff;
       color: #3b1540;
-      border: 2.5px solid #0284c7;
-      font-size: 11px;
+      border: 2px solid #0284c7;
+      font-size: 10.5px;
     }
 
-    .sp-transit-closed {
-      background: #b91c1c;
-      color: #ffffff;
-      border-color: #fecaca;
-    }
+    .sp-transit-closed { background: #b91c1c; color: #ffffff; border-color: #fecaca; }
 
     .sp-access {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
       background: #a3e635;
       color: #1a2e05;
       border: 2px solid #1a2e05;
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .sp-firstaid {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 999px;
       background: #ef4444;
       color: #ffffff;
       border: 2px solid #ffffff;
-      font-size: 13px;
+      font-size: 12px;
+    }
+
+    /* Keyframes for the 8 bespoke stage animations */
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.85); }
+      70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinMedium {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes bellSwing {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(16deg); }
+    }
+
+    @keyframes ringExpand {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    @keyframes eqBar1 { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    @keyframes eqBar2 { 0%, 100% { transform: scaleY(0.95); } 45% { transform: scaleY(0.3); } }
+    @keyframes eqBar3 { 0%, 100% { transform: scaleY(0.5); } 35% { transform: scaleY(1); } 75% { transform: scaleY(0.25); } }
+
+    @keyframes beamSweepL {
+      0%, 100% { transform: rotate(-22deg); opacity: 0.5; }
+      50% { transform: rotate(14deg); opacity: 0.95; }
+    }
+
+    @keyframes beamSweepR {
+      0%, 100% { transform: rotate(22deg); opacity: 0.5; }
+      50% { transform: rotate(-14deg); opacity: 0.95; }
+    }
+
+    @keyframes waltzSway {
+      0%, 100% { transform: rotate(-8deg) translateY(0); }
+      50% { transform: rotate(8deg) translateY(-2px); }
+    }
+
+    @keyframes floatNote {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); opacity: 0.85; }
+      50% { transform: translateY(-5px) rotate(8deg); opacity: 1; }
+    }
+
+    @keyframes sparklePop {
+      0%, 100% { transform: scale(0.55); opacity: 0.35; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .anim-spin-slow { animation: spinSlow 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-spin-med { animation: spinMedium 3.2s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-bell { animation: bellSwing 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 15%; }
+    .anim-ring { animation: ringExpand 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-eq-1 { animation: eqBar1 0.75s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .anim-eq-2 { animation: eqBar2 0.62s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .anim-eq-3 { animation: eqBar3 0.88s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .anim-beam-l { animation: beamSweepL 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .anim-beam-r { animation: beamSweepR 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .anim-waltz { animation: waltzSway 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-note { animation: floatNote 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-note-d { animation: floatNote 1.5s ease-in-out 0.45s infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-sparkle { animation: sparklePop 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-sparkle-d { animation: sparklePop 1.4s ease-in-out 0.6s infinite; transform-box: fill-box; transform-origin: center; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sp-stage-live-dot, .anim-spin-slow, .anim-spin-med, .anim-bell, .anim-ring,
+      .anim-eq-1, .anim-eq-2, .anim-eq-3, .anim-beam-l, .anim-beam-r,
+      .anim-waltz, .anim-note, .anim-note-d, .anim-sparkle, .anim-sparkle-d {
+        animation: none !important;
+      }
     }
 
     .sp-tooltip {
-      background: rgba(28, 12, 34, 0.94);
+      background: rgba(24, 10, 30, 0.95);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      padding: 6px 10px;
       font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
     }
-
     .sp-tooltip::before { display: none; }
 
-    /* Selected Detail Panel beneath Map */
+    /* Selected Detail Panel with Stage Animation Hero + Timetable */
     .detail-panel {
-      padding: 14px 16px;
+      padding: 16px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
-    @media (min-width: 640px) {
-      .detail-panel {
+    .detail-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .detail-top {
         flex-direction: row;
-        align-items: flex-start;
+        align-items: stretch;
         justify-content: space-between;
       }
     }
 
+    .stage-anim-card {
+      width: 100%;
+      height: 112px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 25%, #6b2470 0%, #311036 72%, #1d0921 100%);
+      border: 1px solid rgba(240, 171, 252, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 680px) {
+      .stage-anim-card { width: 156px; height: auto; min-height: 122px; }
+    }
+
+    .stage-anim-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f5d0fe;
+      margin-top: 4px;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
     .detail-main { flex: 1; min-width: 0; }
-    .detail-main h2 { margin: 6px 0 3px; font-size: 17px; line-height: 1.25; }
+    .detail-main h2 { margin: 6px 0 3px; font-size: 18px; line-height: 1.25; }
     .detail-sub { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
     .detail-desc { margin: 0 0 8px; font-size: 13px; }
 
@@ -487,17 +649,16 @@
       gap: 6px 14px;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .detail-tip {
-      margin: 6px 0 0;
+      margin: 8px 0 0;
       padding: 8px 10px;
       border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 12px;
-      color: var(--text);
     }
 
     .detail-actions {
@@ -507,12 +668,64 @@
       flex-shrink: 0;
     }
 
-    @media (min-width: 640px) {
-      .detail-actions {
-        flex-direction: column;
-        min-width: 190px;
-      }
+    @media (min-width: 680px) {
+      .detail-actions { flex-direction: column; min-width: 180px; }
     }
+
+    /* Timetable Grid inside Detail Panel */
+    .schedule-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .schedule-box h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .schedule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .schedule-row {
+      display: grid;
+      grid-template-columns: 106px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .schedule-row.is-now {
+      border-color: var(--brand-bright);
+      box-shadow: inset 3px 0 0 var(--brand-bright);
+      background: var(--bg);
+    }
+
+    .schedule-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      color: var(--brand-bright);
+      font-size: 12px;
+    }
+
+    .schedule-act { font-weight: 700; color: var(--text); }
+    .schedule-note { font-size: 11.5px; color: var(--muted); display: block; }
 
     /* Metro line badges */
     .line-tag {
@@ -554,33 +767,19 @@
       cursor: pointer;
     }
 
-    .tab-btn.is-active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-    }
-
-    .food-banner {
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    .food-banner p { margin: 0; color: var(--muted); }
-    .food-banner strong { color: var(--text); }
+    .tab-btn.is-active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
     .poi-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 540px;
+      max-height: 580px;
       overflow-y: auto;
       scrollbar-width: thin;
     }
 
     @media (min-width: 1024px) {
-      .poi-list { max-height: 675px; }
+      .poi-list { max-height: 760px; }
     }
 
     .poi-item {
@@ -618,7 +817,7 @@
     }
 
     .poi-item-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -637,11 +836,40 @@
       color: var(--muted);
     }
 
-    .poi-item-sub {
-      margin: 2px 0 6px;
-      font-size: 12px;
-      color: var(--muted);
+    .poi-item-sub { margin: 2px 0 5px; font-size: 12px; color: var(--muted); }
+
+    .mini-sched {
+      margin: 5px 0 7px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
+
+    .mini-sched-line {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .mini-sched-line.is-active {
+      color: var(--brand-bright);
+      font-weight: 700;
+    }
+
+    .mini-sched-t {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 78px;
+      flex-shrink: 0;
+    }
+
+    .mini-sched-line.is-active .mini-sched-t { color: var(--brand-bright); }
 
     .poi-item-links {
       display: flex;
@@ -667,6 +895,37 @@
       color: var(--muted);
     }
     .route-link-btn.is-added { color: var(--ok-text); }
+
+    /* Mini animated icon inside sidebar */
+    .sidebar-anim-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #c026d3 0%, #5d255f 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .sidebar-anim-num {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #1c0c22;
+      color: #fde047;
+      border: 1.5px solid #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     /* Footer */
     .tips-footer {
@@ -775,9 +1034,9 @@
           <span class="pill pill-muted">Tasuta sissepääs</span>
           <span class="pill pill-warn">⚠ U-Bahn Stephansplatz suletakse u kl 21:00</span>
         </div>
-        <h1>Wiener Silvesterpfad 2026 — Interaktiivne kaart</h1>
+        <h1>Wiener Silvesterpfad 2026 — Ajakava &amp; kaart</h1>
         <p class="subtitle">
-          8 programmiasukohta, 10 head söögikohta, 12 U-/S-Bahn jaama, 6 sissepääsu ja 5 esmaabipunkti koos Google Mapsi linkidega.
+          Kõik 8 programmiasukohta täpse ametliku ajakava, iseloomulike animatsioonide, metroojaamade ja Google Mapsi linkidega.
         </p>
       </div>
 
@@ -800,16 +1059,37 @@
       </div>
     </header>
 
+    <!-- Live Time Scrubber (What's playing at HH:MM?) -->
+    <section aria-label="Kellajoon" class="card timeline-bar">
+      <div class="timeline-left">
+        <span style="font-size:12.5px;font-weight:700">🕒 Mis toimub kell:</span>
+        <span id="time-readout" class="time-readout">22:00</span>
+        <span id="active-stages-count" style="font-size:12px;color:var(--muted)">8/8 lava käib</span>
+      </div>
+
+      <div class="timeline-slider-wrap">
+        <label for="time-slider" class="sr-only">Vali kellaaeg 14:00 kuni 02:00</label>
+        <span style="font-size:11.5px;color:var(--muted)">14:00</span>
+        <input id="time-slider" type="range" min="0" max="720" step="15" value="480" />
+        <span style="font-size:11.5px;color:var(--muted)">02:00</span>
+      </div>
+
+      <div class="time-quick-btns">
+        <button type="button" class="btn btn-sm time-jump" data-min="60">15:00</button>
+        <button type="button" class="btn btn-sm time-jump" data-min="240">18:00</button>
+        <button type="button" class="btn btn-sm time-jump" data-min="420">21:00</button>
+        <button type="button" class="btn btn-sm time-jump" data-min="480">22:00</button>
+        <button type="button" class="btn btn-sm time-jump" data-min="600">00:00 🥂</button>
+        <button type="button" id="btn-time-now" class="btn btn-sm">Praegu</button>
+      </div>
+    </section>
+
     <!-- Layer Filter & Search Bar -->
     <section aria-label="Kihid ja otsing" class="card controls-bar">
       <div class="filter-strip" role="group" aria-label="Kaardi kihid">
         <button type="button" class="layer-chip is-active" data-layer="stage" aria-pressed="true">
           <span class="dot dot-sq" style="background:#c026d3" aria-hidden="true"></span>
           <span>Lavad 1–8 (8)</span>
-        </button>
-        <button type="button" class="layer-chip is-active" data-layer="food" aria-pressed="true">
-          <span class="dot" style="background:#f59e0b" aria-hidden="true"></span>
-          <span>Söögikohad (10)</span>
         </button>
         <button type="button" class="layer-chip is-active" data-layer="transit" aria-pressed="true">
           <span class="dot dot-sq" style="background:#0284c7" aria-hidden="true"></span>
@@ -823,15 +1103,19 @@
           <span class="dot" style="background:#ef4444" aria-hidden="true"></span>
           <span>Esmaabi (5)</span>
         </button>
+        <button type="button" class="layer-chip" data-layer="food" aria-pressed="false">
+          <span class="dot" style="background:#f59e0b" aria-hidden="true"></span>
+          <span>Söök (valikuline, 6)</span>
+        </button>
       </div>
 
       <search class="search-box">
-        <label for="search-input" class="sr-only">Otsi kohta, söögikohta või metroojaama</label>
+        <label for="search-input" class="sr-only">Otsi lava, esinejat või metroojaama</label>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input id="search-input" type="search" placeholder="Otsi (nt Graben, vorst, U3, Prater)..." />
+        <input id="search-input" type="search" placeholder="Otsi (nt Salsa, Valss, Pummerin, U3)..." />
       </search>
     </section>
 
@@ -859,25 +1143,18 @@
 
         <div id="map" role="application" aria-label="Viini Silvesterpfad 2026 interaktiivne kaart"></div>
 
-        <!-- Selected Point Detail Panel -->
+        <!-- Selected Point Detail Panel with Characteristic Animation + Full Schedule -->
         <div id="detail-panel" class="detail-panel" aria-live="polite"></div>
       </section>
 
       <!-- Directory Sidebar -->
-      <aside aria-label="Kohtade nimekiri" class="card sidebar">
+      <aside aria-label="Kohtade ja ajakava nimekiri" class="card sidebar">
         <nav class="tab-bar" aria-label="Nimekirja kategooriad">
-          <button type="button" class="tab-btn is-active" data-tab="stage">Lavad (8)</button>
-          <button type="button" class="tab-btn" data-tab="food">Söök (10)</button>
+          <button type="button" class="tab-btn is-active" data-tab="stage">Lavad &amp; Ajakava (8)</button>
           <button type="button" class="tab-btn" data-tab="transit">Metroo (12)</button>
           <button type="button" class="tab-btn" data-tab="logistics">Abi &amp; Pääs</button>
-          <button type="button" class="tab-btn" data-tab="all">Kõik</button>
+          <button type="button" class="tab-btn" data-tab="food">Söök (6)</button>
         </nav>
-
-        <div id="food-tip-banner" class="food-banner" hidden>
-          <p>
-            <strong>31.12 sööginipp Viinis:</strong> Restoranid (Figlmüller, Lugeck, Landtmann) on õhtul enamasti broneeringuga. <strong>Ilma broneeringuta</strong> on kindlad valikud <strong>Bitzinger</strong>, <strong>Hoher Markt Würstelstand</strong>, <strong>Prateri Winterburg</strong> (kuni 02:00) ja Silvesterpfadi tänavaputkad (võta sularaha!).
-          </p>
-        </div>
 
         <ul id="poi-list" class="poi-list"></ul>
       </aside>
@@ -892,15 +1169,15 @@
         </p>
       </div>
       <div>
-        <h2>⏰ Olulisemad kellaajad</h2>
+        <h2>🔔 Kesköö &amp; 1. jaanuar</h2>
         <p>
-          Vanalinna 6 ala (Freyung–Neuer Markt) avavad kl <strong>14:00</strong>, Prater kl <strong>18:00</strong> (toidud kl 12), Rathausplatz kl <strong>22:00</strong>. Keskööl heliseb Stephansdomis <strong>Pummerin</strong> ja kõlab <em>Doonau valss</em>. 1.01 kl 11:00 näidatakse Stephansplatzil uusaastakontserti.
+          Keskööl heliseb Stephansdomis suur kell <strong>Pummerin</strong> ja kõigil väljakutel kõlab <em>Doonau valss</em>. 1. jaanuaril kl <strong>11:15</strong> kantakse Stephansplatzil otse üle Viini Filharmoonikute uusaastakontsert.
         </p>
       </div>
       <div>
-        <h2>🎒 Turvakontroll &amp; sularaha</h2>
+        <h2>🎒 Turvakontroll &amp; hädaabi</h2>
         <p>
-          Sissepääsude juures (ka Prateris al kl 18) on turvakontroll: klaaspudelid, suured seljakotid ja pürotehnika on keelatud. Paljud tänavaputkad (<em>Punsch</em>, hõõgvein, vorstid) eelistavad <strong>sularaha</strong>.
+          Klaaspudelid, suured seljakotid ja pürotehnika on keelatud. Hädaabinumbrid Austrias: <strong>112</strong> (Euroopa hädaabi), <strong>144</strong> (kiirabi), <strong>133</strong> (politsei). Allikas: <a href="https://wienersilvesterpfad.at/programm/" target="_blank" rel="noopener noreferrer" class="link-gmaps">wienersilvesterpfad.at</a>.
         </p>
       </div>
     </footer>
@@ -921,9 +1198,9 @@
       <div>
         <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Valmismarsruudid:</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
-          <button type="button" class="btn btn-sm preset-btn" data-preset="classic">Vanalinna klassika (1 → 7)</button>
-          <button type="button" class="btn btn-sm preset-btn" data-preset="foodwalk">Õhtune ring + vorstid (Bitzinger → Stephansplatz → Rathaus)</button>
-          <button type="button" class="btn btn-sm preset-btn" data-preset="afternoon">Päevane kohvik + valss (Café Central → Demel → Graben)</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="classic">Kogu vanalinna rada (1 → 7)</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="evening">Õhtu hitid (Freyung → Am Hof → Stephansplatz → Rathaus)</button>
+          <button type="button" class="btn btn-sm preset-btn" data-preset="dance">Tantsuring (Graben valss → Kärntner DJ → Neuer Markt)</button>
         </div>
       </div>
 
@@ -946,7 +1223,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Leaflet JS -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -958,205 +1234,277 @@
       'use strict';
 
       // =========================================================================
-      // 1. DATA: Verified Vienna GPS Coordinates & Official 2026 Program
+      // 1. BESPOKE SVG ANIMATIONS FOR EACH OF THE 8 STAGES (mini pin + hero card)
+      // =========================================================================
+      function stageAnimSvg(stageId, size = 'hero') {
+        const w = size === 'pin' ? 28 : 74;
+        const h = size === 'pin' ? 28 : 74;
+
+        switch (stageId) {
+          case 'stage-1': // Rathausplatz — Sweeping Concert Spotlights + Sparkles
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <polygon class="anim-beam-l" points="22,52 4,10 24,10" fill="#fde047" opacity="0.55" />
+              <polygon class="anim-beam-r" points="42,52 40,10 60,10" fill="#38bdf8" opacity="0.55" />
+              <path d="M12,52 V34 L18,28 L24,34 V24 L32,10 L40,24 V34 L46,28 L52,34 V52 Z" fill="#f5d0fe" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle class="anim-sparkle" cx="14" cy="14" r="3" fill="#fde047"/>
+              <circle class="anim-sparkle-d" cx="50" cy="16" r="2.6" fill="#f0abfc"/>
+            </svg>`;
+
+          case 'stage-2': // Freyung — Latin Salsa / Musical Notes & Kids Festive Vibe
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <g class="anim-note">
+                <path d="M22,42 V18 L40,14 V38" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="18" cy="43" rx="6" ry="4.5" fill="#fde047"/>
+                <ellipse cx="36" cy="39" rx="6" ry="4.5" fill="#fde047"/>
+              </g>
+              <g class="anim-note-d">
+                <path d="M48,30 V16 L56,14" fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="45" cy="31" r="4" fill="#fb923c"/>
+              </g>
+              <path class="anim-sparkle" d="M12,14 L14,19 L19,21 L14,23 L12,28 L10,23 L5,21 L10,19 Z" fill="#f0abfc"/>
+            </svg>`;
+
+          case 'stage-3': // Am Hof — Rock & Pop Live Equalizer Bars
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <rect class="anim-eq-1" x="8"  y="20" width="8" height="32" rx="3" fill="#f472b6"/>
+              <rect class="anim-eq-2" x="19" y="12" width="8" height="40" rx="3" fill="#fde047"/>
+              <rect class="anim-eq-3" x="30" y="16" width="8" height="36" rx="3" fill="#38bdf8"/>
+              <rect class="anim-eq-1" x="41" y="10" width="8" height="42" rx="3" fill="#a3e635"/>
+              <rect class="anim-eq-2" x="52" y="22" width="6" height="30" rx="3" fill="#f0abfc"/>
+              <line x1="6" y1="54" x2="58" y2="54" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`;
+
+          case 'stage-4': // Graben — Glowing Waltz Chandelier & 3/4 Swirling Ribbon
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <g class="anim-waltz">
+                <line x1="32" y1="4" x2="32" y2="16" stroke="#fde047" stroke-width="2.5"/>
+                <path d="M14,24 Q32,12 50,24 Q32,36 14,24 Z" fill="none" stroke="#fde047" stroke-width="2.5"/>
+                <path d="M20,24 Q32,38 44,24" fill="none" stroke="#fef08a" stroke-width="2"/>
+                <circle cx="16" cy="22" r="3" fill="#ffffff"/>
+                <circle cx="32" cy="18" r="3.5" fill="#fde047"/>
+                <circle cx="48" cy="22" r="3" fill="#ffffff"/>
+                <path d="M16,44 C24,34 40,54 48,42" fill="none" stroke="#f0abfc" stroke-width="3" stroke-linecap="round"/>
+                <path d="M14,52 C26,42 38,60 52,48" fill="none" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+              </g>
+            </svg>`;
+
+          case 'stage-5': // Stephansplatz — Swinging Golden Pummerin Bell + Sound Rings
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="anim-ring" cx="32" cy="34" r="22" fill="none" stroke="#fde047" stroke-width="2"/>
+              <g class="anim-bell">
+                <circle cx="32" cy="12" r="3.5" fill="#fde047"/>
+                <path d="M32,15 C21,15 17,24 16,37 L12,44 H52 L48,37 C47,24 43,15 32,15 Z" fill="#facc15" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="32" cy="48" r="4.5" fill="#fef08a"/>
+              </g>
+            </svg>`;
+
+          case 'stage-6': // Kärntner Straße — Spinning DJ Vinyl Turntable
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <g class="anim-spin-med">
+                <circle cx="32" cy="32" r="24" fill="#18181b" stroke="#f0abfc" stroke-width="2.5"/>
+                <circle cx="32" cy="32" r="18" fill="none" stroke="#52525b" stroke-width="1.2" stroke-dasharray="10 6"/>
+                <circle cx="32" cy="32" r="13" fill="none" stroke="#71717a" stroke-width="1.2" stroke-dasharray="8 5"/>
+                <circle cx="32" cy="32" r="8" fill="#ec4899"/>
+                <circle cx="32" cy="32" r="2.5" fill="#ffffff"/>
+                <circle cx="32" cy="12" r="2" fill="#fde047"/>
+              </g>
+              <line x1="54" y1="12" x2="43" y2="30" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="54" cy="12" r="3.5" fill="#38bdf8"/>
+            </svg>`;
+
+          case 'stage-7': // Neuer Markt — Sparkling Rotating Disco Ball
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <line x1="32" y1="4" x2="32" y2="14" stroke="#e2e8f0" stroke-width="2"/>
+              <g class="anim-spin-slow">
+                <circle cx="32" cy="34" r="18" fill="#a855f7" stroke="#ffffff" stroke-width="2"/>
+                <ellipse cx="32" cy="34" rx="9" ry="18" fill="none" stroke="#f5d0fe" stroke-width="1.4"/>
+                <line x1="14" y1="34" x2="50" y2="34" stroke="#f5d0fe" stroke-width="1.4"/>
+                <line x1="17" y1="25" x2="47" y2="25" stroke="#f5d0fe" stroke-width="1.2"/>
+                <line x1="17" y1="43" x2="47" y2="43" stroke="#f5d0fe" stroke-width="1.2"/>
+              </g>
+              <path class="anim-sparkle" d="M10,16 L12,20 L16,22 L12,24 L10,28 L8,24 L4,22 L8,20 Z" fill="#fde047"/>
+              <path class="anim-sparkle-d" d="M54,42 L56,46 L60,48 L56,50 L54,54 L52,50 L48,48 L52,46 Z" fill="#38bdf8"/>
+            </svg>`;
+
+          case 'stage-8': // Prater — Spinning Giant Ferris Wheel (Riesenrad)
+            return `<svg width="${w}" height="${h}" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M22,56 L32,30 L42,56" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="16" y1="56" x2="48" y2="56" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+              <g class="anim-spin-slow">
+                <circle cx="32" cy="30" r="19" fill="none" stroke="#fde047" stroke-width="2.4"/>
+                <line x1="32" y1="11" x2="32" y2="49" stroke="#f5d0fe" stroke-width="1.4"/>
+                <line x1="13" y1="30" x2="51" y2="30" stroke="#f5d0fe" stroke-width="1.4"/>
+                <line x1="18.5" y1="16.5" x2="45.5" y2="43.5" stroke="#f5d0fe" stroke-width="1.4"/>
+                <line x1="45.5" y1="16.5" x2="18.5" y2="43.5" stroke="#f5d0fe" stroke-width="1.4"/>
+                <circle cx="32" cy="11" r="3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+                <circle cx="51" cy="30" r="3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+                <circle cx="32" cy="49" r="3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+                <circle cx="13" cy="30" r="3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+                <circle cx="45.5" cy="16.5" r="2.6" fill="#38bdf8"/>
+                <circle cx="18.5" cy="43.5" r="2.6" fill="#38bdf8"/>
+              </g>
+              <circle cx="32" cy="30" r="3.5" fill="#ffffff"/>
+            </svg>`;
+
+          default:
+            return '';
+        }
+      }
+
+      // =========================================================================
+      // 2. DATA: Official 2026 Schedules (minutes offset from 14:00 -> 0..720)
+      //    e.g. 14:00 = 0, 18:00 = 240, 22:00 = 480, 00:00 = 600, 02:00 = 720
       // =========================================================================
       const POIS = [
-        // --- 8 OFFICIAL STAGES ---
+        // --- 8 OFFICIAL WIENER SILVESTERPFAD 2026 STAGES ---
         {
           id: 'stage-1', num: '1', type: 'stage', area: 'inner',
-          name: 'Rathausplatz', subtitle: 'Pop, Party & kesköö finaal',
-          time: 'Programm alates 22:00 (gastronoomia õhtust)',
+          name: 'Rathausplatz',
+          subtitle: 'Pop, Party & kesköö finaal (Millennial Gems & More)',
+          animLabel: 'Pealava valgussõu',
+          time: '22:00–02:00',
           lat: 48.2107, lng: 16.3584,
           address: 'Rathausplatz, 1010 Wien', gmapsQuery: 'Rathausplatz, 1010 Wien, Austria',
           badge: 'Alates 22:00',
-          program: 'Radio Wien DJ Alex List, live-bänd Millenial Gems & More (pop-hitid) ning pärast 01:00 taas DJ Alex List. Ringstraße suletakse autodele u kl 19:30.',
-          tips: 'Esmaabi kohapeal. Lähim metroo: U2 Rathaus (1 min) või U2 Schottentor (5 min).'
+          schedule: [
+            { start: 480, end: 540, label: '22:00 – 23:00', act: 'DJ Alex List', note: 'Radio Wien soojendus & party-hitid' },
+            { start: 540, end: 660, label: '23:00 – 01:00', act: 'Millennial Gems & More', note: 'Suurimad pop-hitid & aastavahetus 2027' },
+            { start: 660, end: 720, label: '01:00 – 02:00', act: 'DJ Alex List', note: 'Aastavahetuse järelpidu' }
+          ],
+          tips: 'Ringstraße suletakse liiklusele u 19:30. Esmaabi: Rathausplatz / Löwelstraße nurk. Lähim metroo: U2 Rathaus.'
         },
         {
           id: 'stage-2', num: '2', type: 'stage', area: 'inner',
-          name: 'Freyung', subtitle: 'Lasteprogramm, Latino & Austria rock',
+          name: 'Freyung',
+          subtitle: 'Lasteprogramm, Viini rokk & Latin/Salsa',
+          animLabel: 'Salsa & live-rütmid',
           time: '14:00–02:00',
           lat: 48.2116, lng: 16.3653,
           address: 'Freyung, 1010 Wien', gmapsQuery: 'Freyung, 1010 Wien, Austria',
           badge: '14:00–02:00',
-          program: '14:00–18:00 ORF KiDs lasteprogramm. Õhtul Wiener Wahnsinn, Corcovado Salsa Club, Carla Natascha ja alates 01:00 DJ T-Jah.',
-          tips: 'Hea alguspunkt päeval! Kohe kõrval on Café Central (Herrengasse 14).'
+          schedule: [
+            { start: 0,   end: 240, label: '14:00 – 18:00', act: 'ORF KiDS', note: 'Põnev laste- ja pereprogramm' },
+            { start: 300, end: 380, label: '19:00 – 20:20', act: 'Wiener Wahnsinn', note: 'Viini rokk & Austropop' },
+            { start: 400, end: 500, label: '20:40 – 22:20', act: 'Corcovado Salsa Club', note: 'Ladina-Ameerika rütmid & salsa' },
+            { start: 520, end: 660, label: '22:40 – 01:00', act: 'Carla Natascha', note: 'Live-bänd & aastavahetuse pidu' },
+            { start: 660, end: 720, label: '01:00 – 02:00', act: 'DJ T-Jah', note: 'Ööbiidid kuni lõpuni' }
+          ],
+          tips: 'Üks mitmekülgsemaid lavasid päevast ööni. Lähim metroo: U2 Schottentor või U3 Herrengasse.'
         },
         {
           id: 'stage-3', num: '3', type: 'stage', area: 'inner',
-          name: 'Am Hof', subtitle: 'Live Rock & Pop lava',
+          name: 'Am Hof',
+          subtitle: 'Rock, Pop, Funk & Soul live-bändid',
+          animLabel: 'Live-rokk & ekvalaiser',
           time: '14:00–02:00',
           lat: 48.2112, lng: 16.3679,
           address: 'Am Hof, 1010 Wien', gmapsQuery: 'Am Hof, 1010 Wien, Austria',
           badge: '14:00–02:00',
-          program: 'Täispikk live-muusika programm: Carl Avory & The Establishment, The FreeMenSingers, STEREOPARTY, Tha Family ja DJ Kristian Martin.',
-          tips: 'Esmaabi kohapeal. Jalutuskäigu kaugusel on Zum Schwarzen Kameel ja Hoher Markti vorstikiosk.'
+          schedule: [
+            { start: 0,   end: 120, label: '14:00 – 16:00', act: 'DJ Kristian Martin', note: 'Pärastlõunane soojendus' },
+            { start: 120, end: 225, label: '16:00 – 17:45', act: 'Carl Avory & The Establishment', note: 'Acid Jazz, Funk & Soul' },
+            { start: 250, end: 360, label: '18:10 – 20:00', act: 'The FreeMenSingers', note: 'Akustiline rokk' },
+            { start: 380, end: 510, label: '20:20 – 22:30', act: 'STEREOPARTY', note: 'Pop- ja rokiklassika live' },
+            { start: 530, end: 660, label: '22:50 – 01:00', act: 'Tha Family', note: 'Suur live-show läbi kesköö' },
+            { start: 660, end: 720, label: '01:00 – 02:00', act: 'DJ Kristian Martin', note: 'Öine DJ-sett' }
+          ],
+          tips: 'Parim live-bändide väljak! Esmaabi: Am Hof / Heidenschuß nurk.'
         },
         {
           id: 'stage-4', num: '4', type: 'stage', area: 'inner',
-          name: 'Graben', subtitle: 'Vabaõhu ballisaal & tasuta valsikursused',
+          name: 'Graben',
+          subtitle: 'Euroopa suurim vabaõhu ballisaal & tasuta valsikursused',
+          animLabel: 'Ballisaal & valss',
           time: '14:00–02:00',
           lat: 48.2087, lng: 16.3698,
           address: 'Graben, 1010 Wien', gmapsQuery: 'Graben, 1010 Wien, Austria',
           badge: '14:00–02:00',
-          program: 'Graben muutub hiiglaslikuks vabaõhu tantsusaaliks — Tanzschule Schwebach korraldab jooksvalt tasuta Viini valsi kiirkursusi ilma registreerimiseta.',
-          tips: 'Esmaabi kohapeal. Imelised jõululühtrid ning lähedal Trzesniewski ja Café Demel.'
+          schedule: [
+            { start: 0,   end: 595, label: '14:00 – 23:55', act: 'Tanzschule Schwebach', note: 'Jooksvad tasuta Viini valsi kiirkursused kõigile' },
+            { start: 595, end: 615, label: '00:00',         act: 'Doonau valss (Donauwalzer)', note: 'Ühine aastavahetuse valss lühtrite all' },
+            { start: 615, end: 720, label: '00:15 – 02:00', act: 'Vabaõhu ballisaal', note: 'Klassikalised tantsurütmid uude aastasse' }
+          ],
+          tips: 'Registreeruda pole vaja — tule lihtsalt tantsima! Esmaabi: Graben / Petersplatz.'
         },
         {
           id: 'stage-5', num: '5', type: 'stage', area: 'inner',
-          name: 'Stephansplatz', subtitle: 'Klassika, operett, Big Band & kesköine Pummerin',
-          time: '14:00–02:00 (1.01 kl 11:00 uusaastakontsert)',
+          name: 'Stephansplatz',
+          subtitle: 'Klassika, operett, Big Band & kesköine Pummerin',
+          animLabel: 'Pummerini kell',
+          time: '14:00–02:00',
           lat: 48.2085, lng: 16.3731,
           address: 'Stephansplatz, 1010 Wien', gmapsQuery: 'Stephansplatz, 1010 Wien, Austria',
           badge: 'Pummerin 00:00',
-          program: 'Barbara Helfgott & Rondo Vienna, Orchester der Neuen Operette Wien ja Bernd Fröhlich Orchester. Keskööl heliseb Stephansdomi kell Pummerin ja kõlab Doonau valss.',
-          tips: 'NB! Stephansplatzi metroojaam suletakse u kl 21:00. Esmaabi kohapeal. 1.01 kl 11:00 otseülekanne Viini Filharmoonikute uusaastakontserdist!'
+          schedule: [
+            { start: 15,  end: 135, label: '14:15 – 16:15', act: 'Barbara Helfgott & Rondo Vienna', note: 'Viiuliklassika & Viini muusika' },
+            { start: 150, end: 210, label: '16:30 – 17:30', act: 'Jahresschlussandacht', note: 'Aastalõpupalvus Stephansdomis' },
+            { start: 210, end: 610, label: '17:30 – 00:10', act: 'Orchester der Neuen Operette Wien', note: 'Vaheldumisi Big Bandiga: valss & operett' },
+            { start: 270, end: 665, label: '18:30 – 01:05', act: 'Bernd Fröhlich Orchester', note: 'Vaheldumisi operetiorkestriga: Big Band' },
+            { start: 595, end: 610, label: '00:00',         act: 'Pummerin & Doonau valss', note: 'Stephansdomi suur kell & kesköövalss' },
+            { start: 670, end: 720, label: '01:10 – 02:00', act: 'Walzer & Big Band Sounds', note: 'Pidulik lõppakord' }
+          ],
+          tips: 'NB! U-Bahn Stephansplatz suletakse u kl 21:00! 1. jaanuaril kl 11:15 näidatakse siin Viini Filharmoonikute uusaastakontserti.'
         },
         {
           id: 'stage-6', num: '6', type: 'stage', area: 'inner',
-          name: 'Kärntner Straße', subtitle: 'DJ-ala & klubibiidid tänaval',
+          name: 'Kärntner Straße',
+          subtitle: 'Latin Beats & Party Classics (DJ-ala tänaval)',
+          animLabel: 'DJ-vinüül & biidid',
           time: '14:00–02:00',
           lat: 48.2054, lng: 16.3715,
           address: 'Kärntner Straße, 1010 Wien', gmapsQuery: 'Kärntner Straße 30, 1010 Wien, Austria',
           badge: '14:00–02:00',
-          program: 'Uus lahendus: Neuer Markti DJ- ja klubimuusika kantakse otse üle Kärntner Straßele, muutes Viini peatänava vabaõhuklubiks.',
-          tips: '2 min kaugusel asub Bitzinger Würstelstand (Albertina kõrval) — ideaalne kiire vorstipeatus.'
+          schedule: [
+            { start: 0,   end: 240, label: '14:00 – 18:00', act: 'DJ Steve Manera & Tanita', note: 'Salsa, Bachata, Merengue & Italo-hitid' },
+            { start: 240, end: 720, label: '18:00 – 02:00', act: 'DJ Sustep & DJ MC', note: '70/80/90ndate disko-, popi- ja peohitid' }
+          ],
+          tips: 'Muusika kõlab sünkroonis Neuer Marktiga — kogu jalakäijate tänav on tantsuala. Lähim avatud metroo: U1/U2/U4 Karlsplatz.'
         },
         {
           id: 'stage-7', num: '7', type: 'stage', area: 'inner',
-          name: 'Neuer Markt', subtitle: 'Pereprogramm & õhtused DJ-d',
+          name: 'Neuer Markt',
+          subtitle: 'Latin Beats & 70/80/90s Party Classics',
+          animLabel: 'Diskopall & peohitid',
           time: '14:00–02:00',
           lat: 48.2058, lng: 16.3698,
           address: 'Neuer Markt, 1010 Wien', gmapsQuery: 'Neuer Markt, 1010 Wien, Austria',
           badge: '14:00–02:00',
-          program: 'Pärastlõunal Steve Manera & Tanita; alates 18:00 DJ Sustep ja DJ MC.',
-          tips: 'Esmaabi kohapeal. Väga mugav ligipääs Karlsplatzi (U1/U2/U4) poolt.'
+          schedule: [
+            { start: 0,   end: 240, label: '14:00 – 18:00', act: 'DJ Steve Manera & Tanita', note: 'Latin, Salsa, Bachata & Italo-hitid' },
+            { start: 240, end: 720, label: '18:00 – 02:00', act: 'DJ Sustep & DJ MC', note: 'Suurimad disko-, popi- ja peohitid hommikuni' }
+          ],
+          tips: 'Esmaabi: Neuer Markt / Marco-d’Aviano-Gasse nurk. Hea ligipääs Karlsplatzi poolt.'
         },
         {
           id: 'stage-8', num: '8', type: 'stage', area: 'prater',
-          name: 'Prater — Wintermarkt am Riesenradplatz', subtitle: 'Vaateratas, live-muusika & talveturg',
-          time: 'Programm 18:00–02:00 (turg alates 12:00)',
+          name: 'Prater — Wintermarkt am Riesenradplatz',
+          subtitle: 'Vaateratas, DJ-d & Sam Brisbe live-pidu',
+          animLabel: 'Pöörlev Riesenrad',
+          time: '18:00–02:00 (turg al 12:00)',
           lat: 48.2169, lng: 16.3961,
           address: 'Riesenradplatz 1, 1020 Wien', gmapsQuery: 'Riesenradplatz, 1020 Wien, Austria',
           badge: 'Alates 18:00',
-          program: '18:00–20:00 Radio Arabella DJ Night, 20:00–22:00 DJ Simon, alates 22:00 live-bänd Sam Brisbe & Friends. Keskööl Doonau valss valgustatud vaateratta all.',
-          tips: 'Kohale pääseb U1/U2/S-Bahniga (Praterstern, 3 min jalutada). Alates 18:00 on väljakul turvakontroll.'
-        },
-
-        // --- 10 FOOD & DRINK SPOTS ---
-        {
-          id: 'food-bitzinger', type: 'food', area: 'inner', walkFriendly: true,
-          name: 'Bitzinger Würstelstand (Albertina)', subtitle: 'Viini kuulsaim vorstikiosk · Ilma broneeringuta',
-          time: '31.12 avatud hilisööni · Broneeringut pole vaja',
-          lat: 48.2044, lng: 16.3693,
-          address: 'Albertinaplatz 1, 1010 Wien', gmapsQuery: 'Bitzinger Würstelstand Albertina, Vienna',
-          badge: 'Kindel 31.12',
-          program: 'Kuulus Käsekrainer (juustuvorst), Bosna, krõbe sai ja vaadiõlu või vahuvein otse Riigiooperi ja Albertina kõrval.',
-          tips: 'Aastavahetuse absoluutne klassika — järjekord liigub kiiresti, kohe Kärntner Straße (6) kõrval.'
-        },
-        {
-          id: 'food-hoher-markt', type: 'food', area: 'inner', walkFriendly: true,
-          name: 'Würstelstand am Hohen Markt', subtitle: 'Kohalike lemmik vorstikiosk · Ilma broneeringuta',
-          time: '31.12 avatud õhtul · Broneeringut pole vaja',
-          lat: 48.2112, lng: 16.3723,
-          address: 'Hoher Markt, 1010 Wien', gmapsQuery: 'Würstelstand am Hohen Markt, 1010 Wien',
-          badge: 'Kindel 31.12',
-          program: 'Väga hinnatud traditsiooniline Viini vorstiputka (Käsekrainer, Burenwurst, kuum sinep, marineeritud tšilli).',
-          tips: 'Täpselt Am Hofi (3) ja Stephansplatzi (5) vahel, sageli veidi lühema sabaga kui Bitzinger.'
-        },
-        {
-          id: 'food-leberkas', type: 'food', area: 'inner', walkFriendly: true,
-          name: 'Leberkas-Pepi (Operngasse)', subtitle: 'Legendaarne soe Austria Leberkäse sai',
-          time: 'Päevane / varajane õhtu (kontrolli 31.12 sulgemisaega)',
-          lat: 48.2017, lng: 16.3687,
-          address: 'Operngasse 12, 1010 Wien', gmapsQuery: 'Leberkas-Pepi, Operngasse 12, 1010 Wien',
-          badge: 'Kiire amps',
-          program: 'Üle kümne eri sorti kuuma Leberkäse (klassikaline, juustu, tšilli, spinati-küüslaugu) krõbeda kukli vahel.',
-          tips: 'Soodne ja toitev peatus, kui tuled Karlsplatzi metroost Kärntner Straße poole.'
-        },
-        {
-          id: 'food-demel', type: 'food', area: 'inner', walkFriendly: true,
-          name: 'Café Demel (Kaiserschmarrn kaasa)', subtitle: 'Keiserlik kondiiter · Kuum Kaiserschmarrn aknast',
-          time: 'Päeval (31.12 lühendatud lahtiolek)',
-          lat: 48.2086, lng: 16.3672,
-          address: 'Kohlmarkt 14, 1010 Wien', gmapsQuery: 'Demel, Kohlmarkt 14, 1010 Wien',
-          badge: 'Magus klassika',
-          program: 'Otse Kohlmarkti tänavalt saab kaasa osta värskelt pannilt tulnud kuuma Kaiserschmarrni ploomikompoti ja õunapüreega.',
-          tips: 'Kohe Kohlmarkti sissepääsu ja Grabeni (4) kõrval — ideaalne soe magustoit jalutuskäigule.'
-        },
-        {
-          id: 'food-trzesniewski', type: 'food', area: 'inner', walkFriendly: false,
-          name: 'Trzesniewski (Dorotheergasse)', subtitle: 'Ikoonilised võileivad (Brötchen) + väike õlu',
-          time: 'NB 31.12: väga kiire päev / sageli ainult ettetellimine!',
-          lat: 48.2073, lng: 16.3702,
-          address: 'Dorotheergasse 1, 1010 Wien', gmapsQuery: 'Trzesniewski, Dorotheergasse 1, 1010 Wien',
-          badge: 'Varakult / 1.01',
-          program: 'Viini institutsioon alates 1902: paarkümmend legendaarset määret ja pisike 0,125l õlu (Pfiff) kohe Grabeni kõrval.',
-          tips: '31. detsembril on letis tohutu nõudlus ja müük võib olla piiratud — astu läbi varahommikul või 1. jaanuaril.'
-        },
-        {
-          id: 'food-kameel', type: 'food', area: 'inner', walkFriendly: false,
-          name: 'Zum Schwarzen Kameel', subtitle: 'Ajalooline baar, vahuvein & gurmeevõileivad',
-          time: 'Päevane baar / restoran broneeringuga',
-          lat: 48.2099, lng: 16.3681,
-          address: 'Bognergasse 5, 1010 Wien', gmapsQuery: 'Zum Schwarzen Kameel, Bognergasse 5, 1010 Wien',
-          badge: 'Aperitiiv',
-          program: 'Alates 1618. aastast tegutsev legendaarne Viini kohtumispaik: Austria vahuvein (Sekt), singilõigud ja käsitöövõileivad.',
-          tips: 'Täpselt Am Hofi (3) ja Grabeni (4) ühendustee peal.'
-        },
-        {
-          id: 'food-central', type: 'food', area: 'inner', walkFriendly: false,
-          name: 'Café Central', subtitle: 'Kuulsaim ajalooline Viini kohvik',
-          time: 'Päeval (31.12 sulgeb varem, u 15–16)',
-          lat: 48.2103, lng: 16.3653,
-          address: 'Herrengasse 14, 1010 Wien', gmapsQuery: 'Café Central, Herrengasse 14, 1010 Wien',
-          badge: 'Päevane kohvik',
-          program: 'Suursugused võlvlaed Palais Ferstelis, Melange kohv, Apfelstrudel, Sachertorte ja klassikaline Viini lõuna.',
-          tips: 'Kohe Freyungi (2) ja Herrengasse U3 kõrval. Mine enne lõunat, et järjekorda vältida.'
-        },
-        {
-          id: 'food-landtmann', type: 'food', area: 'inner', walkFriendly: false,
-          name: 'Café Landtmann', subtitle: 'Klassikaline kohvik & Viini köök Rathausplatzi kõrval',
-          time: 'Päeval avatud · 31.12 õhtusöök broneeringuga',
-          lat: 48.2114, lng: 16.3614,
-          address: 'Universitätsring 4, 1010 Wien', gmapsQuery: 'Café Landtmann, Universitätsring 4, 1010 Wien',
-          badge: 'Rathausi kõrval',
-          program: '1873. aastast tegutsev elegantne Viini kohvik-restoran: Wiener Schnitzel, Tafelspitz ja koogid.',
-          tips: 'Vaid 2 minutit Rathausplatzist (1). Väga hea peatus päeval või 1. jaanuari brunchiks.'
-        },
-        {
-          id: 'food-figlmueller', type: 'food', area: 'inner', walkFriendly: false,
-          name: 'Figlmüller (Wollzeile) & Lugeck', subtitle: 'Legendaarne taldrikusuurune Wiener Schnitzel',
-          time: '31.12 õhtuks vaja broneeringut · Hea ka 1.01!',
-          lat: 48.2094, lng: 16.3748,
-          address: 'Wollzeile 5, 1010 Wien', gmapsQuery: 'Figlmüller Wollzeile, Wollzeile 5, 1010 Wien',
-          badge: 'Šnitsliklassika',
-          program: 'Viini kuulsaim šnitslirestoran (ja 50 m eemal nende moodne sõsarrestoran Lugeck). Ilma broneeringuta 31.12 õhtul enamasti täis.',
-          tips: '2 min Stephansplatzist (5). Proovi online-broneeringut päevaks või 1. jaanuariks.'
-        },
-        {
-          id: 'food-luftburg', type: 'food', area: 'prater', walkFriendly: true,
-          name: 'Luftburg – Kolarik im Prater', subtitle: 'Maheköök, krõbe seakoot (Stelze) & Winterburg',
-          time: '31.12 Winterburg väliala kuni 02:00!',
-          lat: 48.2132, lng: 16.4033,
-          address: 'Prater 128, 1020 Wien', gmapsQuery: 'Luftburg Kolarik im Prater, 1020 Wien',
-          badge: 'Kuni 02:00',
-          program: 'Maailma suurim sertifitseeritud maherestoran (grillitud Stelze, ribid, Kaiserschmarrn). 31.12 on väliala Winterburg avatud kuni kl 02:00!',
-          tips: '5 min jalutada punktist 8 (Riesenradplatz). Siserestorani broneeri ette, väliputkad töötavad jooksvalt.'
+          schedule: [
+            { start: 0,   end: 240, label: '12:00 – 18:00', act: 'Wintermarkt & atraktsioonid', note: 'Talveturg, soojad joogid ja vaateratas avatud' },
+            { start: 240, end: 360, label: '18:00 – 20:00', act: 'Radio Arabella DJ Night', note: 'Silvester-Countdown & soojendusbiidid' },
+            { start: 360, end: 480, label: '20:00 – 22:00', act: 'DJ R. Simon', note: 'Tantsumuusika & peomeeleolu' },
+            { start: 480, end: 720, label: '22:00 – 02:00', act: 'Sam Brisbe & Friends', note: 'Energiline live-bänd & kesköö vaateratta all' }
+          ],
+          tips: 'U1/U2/S-Bahn Praterstern (3 min jalutada). Alates 18:00 on sissepääsul turvakontroll (ilma klaaspudelite ja pürotehnikata).'
         },
 
         // --- 12 METRO / TRAIN STATIONS ---
         { id: 'u-rathaus', type: 'transit', area: 'inner', name: 'U-Bahn Rathaus', lines: ['U2'], lat: 48.2104, lng: 16.3554, address: 'Rathaus U2, 1010 Wien', gmapsQuery: 'U-Bahn Rathaus, Vienna', subtitle: 'Lähim jaam Rathausplatzile (1)', time: 'Töötab terve öö 31.12 → 1.01' },
-        { id: 'u-schottentor', type: 'transit', area: 'inner', name: 'U-Bahn Schottentor', lines: ['U2'], lat: 48.2149, lng: 16.3633, address: 'Schottentor U2, 1010 Wien', gmapsQuery: 'U-Bahn Schottentor, Vienna', subtitle: 'Hea ligipääs Freyungile (2) ja Rathausile (1)', time: 'Töötab terve öö 31.12 → 1.01' },
+        { id: 'u-schottentor', type: 'transit', area: 'inner', name: 'U-Bahn Schottentor', lines: ['U2'], lat: 48.2149, lng: 16.3633, address: 'Schottentor U2, 1010 Wien', gmapsQuery: 'U-Bahn Schottentor, Vienna', subtitle: 'Hea ligipääs Freyungile (2) ja Am Hofile (3)', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-schottenring', type: 'transit', area: 'inner', name: 'U-Bahn Schottenring', lines: ['U2', 'U4'], lat: 48.2171, lng: 16.3713, address: 'Schottenring U2/U4, 1010 Wien', gmapsQuery: 'U-Bahn Schottenring, Vienna', subtitle: 'Põhjapoolne sõlmjaam Donaukanali ääres', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-schwedenplatz', type: 'transit', area: 'inner', name: 'U-Bahn Schwedenplatz', lines: ['U1', 'U4'], lat: 48.2118, lng: 16.3777, address: 'Schwedenplatz U1/U4, 1010 Wien', gmapsQuery: 'U-Bahn Schwedenplatz, Vienna', subtitle: 'Parim alternatiiv Stephansplatzile + otse Praterisse (U1)', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-stubentor', type: 'transit', area: 'inner', name: 'U-Bahn Stubentor', lines: ['U3'], lat: 48.2071, lng: 16.3801, address: 'Stubentor U3, 1010 Wien', gmapsQuery: 'U-Bahn Stubentor, Vienna', subtitle: 'Wollzeile kaudu 6 min Stephansplatzini (5)', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-stadtpark', type: 'transit', area: 'inner', name: 'U-Bahn Stadtpark', lines: ['U4'], lat: 48.2027, lng: 16.3794, address: 'Stadtpark U4, 1030 Wien', gmapsQuery: 'U-Bahn Stadtpark, Vienna', subtitle: 'Rahulikum ligipääs idast', time: 'Töötab terve öö 31.12 → 1.01' },
-        { id: 'u-karlsplatz', type: 'transit', area: 'inner', name: 'U-Bahn Karlsplatz', lines: ['U1', 'U2', 'U4'], lat: 48.2007, lng: 16.3689, address: 'Karlsplatz U1/U2/U4, 1010 Wien', gmapsQuery: 'U-Bahn Karlsplatz, Vienna', subtitle: 'Suur sõlmjaam Kärntner Straße lõpus', time: 'Töötab terve öö 31.12 → 1.01' },
+        { id: 'u-karlsplatz', type: 'transit', area: 'inner', name: 'U-Bahn Karlsplatz', lines: ['U1', 'U2', 'U4'], lat: 48.2007, lng: 16.3689, address: 'Karlsplatz U1/U2/U4, 1010 Wien', gmapsQuery: 'U-Bahn Karlsplatz, Vienna', subtitle: 'Suur sõlmjaam Kärntner Straße (6) lõpus', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-mq', type: 'transit', area: 'inner', name: 'U-Bahn Museumsquartier', lines: ['U2'], lat: 48.2025, lng: 16.3614, address: 'Museumsquartier U2, 1070 Wien', gmapsQuery: 'U-Bahn Museumsquartier, Vienna', subtitle: 'Ligipääs Heldenplatzi ja Volkstheateri suunast', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-volkstheater', type: 'transit', area: 'inner', name: 'U-Bahn Volkstheater', lines: ['U3'], lat: 48.2052, lng: 16.3580, address: 'Volkstheater U3, 1010 Wien', gmapsQuery: 'U-Bahn Volkstheater, Vienna', subtitle: 'Lähim U3 jaam Rathausplatzi lõunasissepääsule', time: 'Töötab terve öö 31.12 → 1.01' },
-        { id: 'u-herrengasse', type: 'transit', area: 'inner', name: 'U-Bahn Herrengasse', lines: ['U3'], lat: 48.2093, lng: 16.3655, address: 'Herrengasse U3, 1010 Wien', gmapsQuery: 'U-Bahn Herrengasse, Vienna', subtitle: 'Keskne jaam Freyungi (2), Am Hofi (3) ja Grabeni (4) juures', time: 'Töötab terve öö (rahvarohke õhtul)' },
-        { id: 'u-stephansplatz', type: 'transit', area: 'inner', name: 'U-Bahn Stephansplatz', lines: ['U1', 'U3'], closedEarly: true, lat: 48.2082, lng: 16.3718, address: 'Stephansplatz U1/U3, 1010 Wien', gmapsQuery: 'U-Bahn Stephansplatz, Vienna', subtitle: '⚠ SULETUD alates u kl 21:00!', time: 'Avatud kuni kl 21:00 — rongid sõidavad peatumata läbi', tips: 'Pärast 21:00 välju Schwedenplatzis (U1), Karlsplatzis (U1), Herrengasses (U3) või Stubentoris (U3).' },
+        { id: 'u-herrengasse', type: 'transit', area: 'inner', name: 'U-Bahn Herrengasse', lines: ['U3'], lat: 48.2093, lng: 16.3655, address: 'Herrengasse U3, 1010 Wien', gmapsQuery: 'U-Bahn Herrengasse, Vienna', subtitle: 'Keskne jaam Freyungi (2), Am Hofi (3) ja Grabeni (4) juures', time: 'Töötab terve öö' },
+        { id: 'u-stephansplatz', type: 'transit', area: 'inner', name: 'U-Bahn Stephansplatz', lines: ['U1', 'U3'], closedEarly: true, lat: 48.2082, lng: 16.3718, address: 'Stephansplatz U1/U3, 1010 Wien', gmapsQuery: 'U-Bahn Stephansplatz, Vienna', subtitle: '⚠ SULETUD alates u kl 21:00!', time: 'Avatud kuni kl 21:00 — rongid sõidavad peatumata läbi', tips: 'Pärast 21:00 kasuta Schwedenplatzi (U1), Karlsplatzi (U1), Herrengasset (U3) või Stubentori (U3).' },
         { id: 'u-praterstern', type: 'transit', area: 'prater', name: 'Praterstern (U1 / U2 / S-Bahn)', lines: ['U1', 'U2', 'S'], lat: 48.2187, lng: 16.3930, address: 'Praterstern, 1020 Wien', gmapsQuery: 'Wien Praterstern Station, Vienna', subtitle: '3 min jalutada punktini 8 (Prater)', time: 'Töötab terve öö 31.12 → 1.01' },
 
         // --- 6 ACCESS POINTS ---
@@ -1168,16 +1516,41 @@
         { id: 'acc-kaerntner', type: 'access', area: 'inner', name: 'Sissepääs: Kärntner Straße', subtitle: 'Peamine tee Karlsplatzi/Ooperi poolt (6 & 7)', time: 'Jalgsikoridor', lat: 48.2034, lng: 16.3705, address: 'Kärntner Straße / Opernring, 1010 Wien', gmapsQuery: 'Kärntner Straße 51, 1010 Wien' },
 
         // --- 5 FIRST AID STATIONS ---
-        { id: 'fa-rathaus', type: 'firstaid', area: 'inner', name: 'Esmaabi: Rathausplatz', subtitle: 'Erste Hilfe / First Aid (1)', time: 'Ürituse ajal', lat: 48.2098, lng: 16.3586, address: 'Rathausplatz, 1010 Wien', gmapsQuery: '48.2098,16.3586' },
-        { id: 'fa-amhof', type: 'firstaid', area: 'inner', name: 'Esmaabi: Am Hof', subtitle: 'Erste Hilfe / First Aid (3)', time: 'Ürituse ajal', lat: 48.2107, lng: 16.3679, address: 'Am Hof, 1010 Wien', gmapsQuery: '48.2107,16.3679' },
-        { id: 'fa-graben', type: 'firstaid', area: 'inner', name: 'Esmaabi: Graben', subtitle: 'Erste Hilfe / First Aid (4)', time: 'Ürituse ajal', lat: 48.2082, lng: 16.3701, address: 'Graben, 1010 Wien', gmapsQuery: '48.2082,16.3701' },
-        { id: 'fa-stephans', type: 'firstaid', area: 'inner', name: 'Esmaabi: Stephansplatz', subtitle: 'Erste Hilfe / First Aid (5)', time: 'Ürituse ajal', lat: 48.2078, lng: 16.3732, address: 'Stephansplatz, 1010 Wien', gmapsQuery: '48.2078,16.3732' },
-        { id: 'fa-neuermarkt', type: 'firstaid', area: 'inner', name: 'Esmaabi: Neuer Markt', subtitle: 'Erste Hilfe / First Aid (7)', time: 'Ürituse ajal', lat: 48.2052, lng: 16.3696, address: 'Neuer Markt, 1010 Wien', gmapsQuery: '48.2052,16.3696' }
+        { id: 'fa-rathaus', type: 'firstaid', area: 'inner', name: 'Esmaabi: Rathausplatz', subtitle: 'Ecke Löwelstraße (punkt 1)', time: 'Ürituse ajal', lat: 48.2098, lng: 16.3586, address: 'Rathausplatz / Löwelstraße, 1010 Wien', gmapsQuery: '48.2098,16.3586' },
+        { id: 'fa-amhof', type: 'firstaid', area: 'inner', name: 'Esmaabi: Am Hof', subtitle: 'Ecke Heidenschuß (punkt 3)', time: 'Ürituse ajal', lat: 48.2107, lng: 16.3679, address: 'Am Hof / Heidenschuß, 1010 Wien', gmapsQuery: '48.2107,16.3679' },
+        { id: 'fa-graben', type: 'firstaid', area: 'inner', name: 'Esmaabi: Graben', subtitle: 'Graben – Petersplatz (punkt 4)', time: 'Ürituse ajal', lat: 48.2082, lng: 16.3701, address: 'Graben / Petersplatz, 1010 Wien', gmapsQuery: '48.2082,16.3701' },
+        { id: 'fa-stephans', type: 'firstaid', area: 'inner', name: 'Esmaabi: Stephansplatz', subtitle: 'Ecke Churhausgasse (punkt 5)', time: 'Ürituse ajal', lat: 48.2078, lng: 16.3732, address: 'Stephansplatz / Churhausgasse, 1010 Wien', gmapsQuery: '48.2078,16.3732' },
+        { id: 'fa-neuermarkt', type: 'firstaid', area: 'inner', name: 'Esmaabi: Neuer Markt', subtitle: 'Ecke Marco-d’Aviano-Gasse (punkt 7)', time: 'Ürituse ajal', lat: 48.2052, lng: 16.3696, address: 'Neuer Markt / Marco-d’Aviano-Gasse, 1010 Wien', gmapsQuery: '48.2052,16.3696' },
+
+        // --- 6 OPTIONAL QUICK FOOD SPOTS (OFF BY DEFAULT ON MAP) ---
+        { id: 'food-bitzinger', type: 'food', area: 'inner', name: 'Bitzinger Würstelstand (Albertina)', subtitle: 'Kuulus Käsekrainer · 31.12 ilma broneeringuta', time: 'Avatud hilisööni', lat: 48.2044, lng: 16.3693, address: 'Albertinaplatz 1, 1010 Wien', gmapsQuery: 'Bitzinger Würstelstand Albertina, Vienna', badge: 'Ilma bronnita' },
+        { id: 'food-hoher-markt', type: 'food', area: 'inner', name: 'Würstelstand am Hohen Markt', subtitle: 'Kohalike lemmik vorstikiosk Am Hofi & Stephansplatzi vahel', time: 'Avatud õhtul', lat: 48.2112, lng: 16.3723, address: 'Hoher Markt, 1010 Wien', gmapsQuery: 'Würstelstand am Hohen Markt, 1010 Wien', badge: 'Ilma bronnita' },
+        { id: 'food-demel', type: 'food', area: 'inner', name: 'Café Demel (Kaiserschmarrn)', subtitle: 'Kuum Kaiserschmarrn tänavalt kaasa Kohlmarktil', time: 'Päeval (31.12 lühendatud)', lat: 48.2086, lng: 16.3672, address: 'Kohlmarkt 14, 1010 Wien', gmapsQuery: 'Demel, Kohlmarkt 14, 1010 Wien', badge: 'Magus kaasa' },
+        { id: 'food-central', type: 'food', area: 'inner', name: 'Café Central', subtitle: 'Ajalooline Viini kohvik Freyungi kõrval', time: 'Päeval (sulgeb u 15–16)', lat: 48.2103, lng: 16.3653, address: 'Herrengasse 14, 1010 Wien', gmapsQuery: 'Café Central, Herrengasse 14, 1010 Wien', badge: 'Päevane kohvik' },
+        { id: 'food-figlmueller', type: 'food', area: 'inner', name: 'Figlmüller (Wollzeile) & Lugeck', subtitle: 'Klassikaline Wiener Schnitzel Stephansplatzi kõrval', time: '31.12 õhtuks broneering / hea ka 1.01', lat: 48.2094, lng: 16.3748, address: 'Wollzeile 5, 1010 Wien', gmapsQuery: 'Figlmüller Wollzeile, Wollzeile 5, 1010 Wien', badge: 'Šnitsel' },
+        { id: 'food-luftburg', type: 'food', area: 'prater', name: 'Luftburg – Kolarik im Prater', subtitle: 'Maheköök & väliala Winterburg kuni kl 02:00', time: 'Winterburg kuni 02:00', lat: 48.2132, lng: 16.4033, address: 'Prater 128, 1020 Wien', gmapsQuery: 'Luftburg Kolarik im Prater, 1020 Wien', badge: 'Kuni 02:00' }
       ];
 
       // =========================================================================
-      // 2. HELPERS
+      // 3. TIME & DISTANCE HELPERS
       // =========================================================================
+      function formatOffsetTime(offsetMin) {
+        const totalMin = (14 * 60 + offsetMin) % (24 * 60);
+        const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
+        const mm = String(totalMin % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function getStageActiveSlots(poi, offsetMin) {
+        if (!poi.schedule) return [];
+        return poi.schedule.filter((s) => offsetMin >= s.start && offsetMin < s.end);
+      }
+
+      function getStageNextSlot(poi, offsetMin) {
+        if (!poi.schedule) return null;
+        return poi.schedule.find((s) => s.start > offsetMin) || null;
+      }
+
       function walkDistanceMeters(a, b) {
         const R = 6371000;
         const dLat = ((b.lat - a.lat) * Math.PI) / 180;
@@ -1232,20 +1605,21 @@
       }
 
       // =========================================================================
-      // 3. STATE & THEME
+      // 4. STATE & THEME
       // =========================================================================
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const state = {
         theme: prefersDark ? 'dark' : 'light',
         basemap: prefersDark ? 'vienna-dark' : 'vienna',
-        layers: { stage: true, food: true, transit: true, access: true, firstaid: true },
+        // Food layer OFF by default so stages & timetables stay front-and-center
+        layers: { stage: true, transit: true, access: true, firstaid: true, food: false },
         activeTab: 'stage',
         search: '',
+        timeOffset: 480, // 22:00 default (all 8 stages running!)
         selectedId: 'stage-5',
         routeIds: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7']
       };
 
-      // Read optional shared state from URL hash (#poi=food-bitzinger&route=...)
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       if (hashParams.get('poi') && POIS.some((p) => p.id === hashParams.get('poi'))) {
         state.selectedId = hashParams.get('poi');
@@ -1261,7 +1635,7 @@
       applyTheme();
 
       // =========================================================================
-      // 4. LEAFLET MAP INITIALIZATION
+      // 5. LEAFLET MAP WITH OFFICIAL STADT WIEN / BASEMAP.AT TILES
       // =========================================================================
       const map = L.map('map', {
         center: [48.2088, 16.3688],
@@ -1300,56 +1674,49 @@
       }
       setBasemap(state.basemap);
 
-      // Official Wiener Silvesterpfad glowing trail polyline
+      // Official Wiener Silvesterpfad glowing trail
       const OFFICIAL_TRAIL = [
-        [48.2107, 16.3584], // 1 Rathausplatz
-        [48.2111, 16.3606], // Univ. Ring
-        [48.2116, 16.3653], // 2 Freyung
-        [48.2112, 16.3679], // 3 Am Hof
-        [48.2099, 16.3681], // Bognergasse
-        [48.2093, 16.3684], // Graben W
-        [48.2087, 16.3698], // 4 Graben
-        [48.2085, 16.3731], // 5 Stephansplatz
-        [48.2054, 16.3715], // 6 Kärntner Straße
-        [48.2058, 16.3698]  // 7 Neuer Markt
+        [48.2107, 16.3584], [48.2111, 16.3606], [48.2116, 16.3653], [48.2112, 16.3679],
+        [48.2099, 16.3681], [48.2093, 16.3684], [48.2087, 16.3698], [48.2085, 16.3731],
+        [48.2054, 16.3715], [48.2058, 16.3698]
       ];
-
       L.polyline(OFFICIAL_TRAIL, { color: '#d946ef', weight: 10, opacity: 0.28, lineCap: 'round', lineJoin: 'round' }).addTo(map);
       L.polyline(OFFICIAL_TRAIL, { color: '#a21caf', weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+      L.polyline([[48.2118, 16.3777], [48.2187, 16.3930], [48.2169, 16.3961]], { color: '#e20613', weight: 3, opacity: 0.65, dashArray: '7 7' }).addTo(map);
 
-      // Dashed U1 metro hop to Prater
-      L.polyline(
-        [[48.2118, 16.3777], [48.2187, 16.3930], [48.2169, 16.3961]],
-        { color: '#e20613', weight: 3, opacity: 0.65, dashArray: '7 7' }
-      ).addTo(map);
-
-      // Layer groups & custom route line
       const markerGroup = L.layerGroup().addTo(map);
       let customRouteLine = null;
-      const markerById = new Map();
 
-      const FORK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v7a3 3 0 0 0 6 0V3"/><path d="M8 3v18"/><path d="M18 3v18"/><path d="M18 3c2.5 0 3.5 2.5 3.5 6.5H18"/></svg>`;
+      const FORK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v7a3 3 0 0 0 6 0V3"/><path d="M8 3v18"/><path d="M18 3v18"/><path d="M18 3c2.5 0 3.5 2.5 3.5 6.5H18"/></svg>`;
 
       function createPoiIcon(poi, isSelected) {
         const sel = isSelected ? ' is-selected' : '';
         let html = '';
-        let size = [26, 26];
+        let size = [24, 24];
 
         if (poi.type === 'stage') {
-          size = [30, 30];
-          html = `<div class="sp-marker sp-stage${sel}">${poi.num}</div>`;
+          size = [44, 44];
+          const activeNow = getStageActiveSlots(poi, state.timeOffset).length > 0;
+          const sleepCls = activeNow ? '' : ' is-sleeping';
+          html = `
+            <div class="sp-marker sp-stage-pin${sleepCls}${sel}">
+              <span class="sp-stage-num">${poi.num}</span>
+              ${activeNow ? '<span class="sp-stage-live-dot" aria-hidden="true"></span>' : ''}
+              ${stageAnimSvg(poi.id, 'pin')}
+            </div>`;
         } else if (poi.type === 'food') {
-          size = [26, 26];
-          html = `<div class="sp-marker sp-food${poi.walkFriendly ? '' : ' sp-food-sitdown'}${sel}">${FORK_SVG}</div>`;
-        } else if (poi.type === 'transit') {
           size = [24, 24];
+          html = `<div class="sp-marker sp-food${sel}">${FORK_SVG}</div>`;
+        } else if (poi.type === 'transit') {
+          size = [23, 23];
+          const closedNow = poi.closedEarly && state.timeOffset >= 420; // >= 21:00
           const cls = poi.closedEarly ? ' sp-transit-closed' : '';
-          html = `<div class="sp-marker sp-transit${cls}${sel}">${poi.lines.includes('S') ? 'U/S' : 'U'}</div>`;
+          html = `<div class="sp-marker sp-transit${cls}${sel}">${closedNow ? '✕' : (poi.lines.includes('S') ? 'U/S' : 'U')}</div>`;
         } else if (poi.type === 'access') {
-          size = [22, 22];
+          size = [20, 20];
           html = `<div class="sp-marker sp-access${sel}">→</div>`;
         } else {
-          size = [20, 20];
+          size = [19, 19];
           html = `<div class="sp-marker sp-firstaid${sel}">+</div>`;
         }
 
@@ -1363,15 +1730,14 @@
 
       function renderMarkers() {
         markerGroup.clearLayers();
-        markerById.clear();
-
         const q = state.search.trim().toLowerCase();
-        const zOrder = { firstaid: 100, access: 200, transit: 300, food: 450, stage: 600 };
+        const zOrder = { firstaid: 100, access: 200, transit: 300, food: 380, stage: 650 };
 
         POIS.forEach((poi) => {
           if (!state.layers[poi.type]) return;
           if (q) {
-            const hay = `${poi.name} ${poi.subtitle || ''} ${poi.program || ''} ${poi.address || ''} ${(poi.lines || []).join(' ')}`.toLowerCase();
+            const schedTxt = (poi.schedule || []).map((s) => `${s.label} ${s.act} ${s.note}`).join(' ');
+            const hay = `${poi.name} ${poi.subtitle || ''} ${schedTxt} ${poi.address || ''} ${(poi.lines || []).join(' ')}`.toLowerCase();
             if (!hay.includes(q)) return;
           }
 
@@ -1382,12 +1748,22 @@
             alt: poi.name
           });
 
-          const tipText = poi.num ? `${poi.num}. ${poi.name}` : poi.name;
-          marker.bindTooltip(tipText, { direction: 'top', offset: [0, -14], className: 'sp-tooltip' });
+          let tipHtml = `<strong>${poi.num ? `${poi.num}. ` : ''}${poi.name}</strong>`;
+          if (poi.type === 'stage') {
+            const nowSlots = getStageActiveSlots(poi, state.timeOffset);
+            if (nowSlots.length) {
+              tipHtml += `<div style="color:#4ade80;font-weight:700;margin-top:2px">● ${formatOffsetTime(state.timeOffset)}: ${nowSlots.map((s) => s.act).join(' / ')}</div>`;
+            } else {
+              const next = getStageNextSlot(poi, state.timeOffset);
+              tipHtml += `<div style="color:#cbd5e1;margin-top:2px">${next ? `Algab ${next.label.split(' ')[0]}: ${next.act}` : 'Programm lõppenud'}</div>`;
+            }
+          } else if (poi.subtitle) {
+            tipHtml += `<div style="color:#e2e8f0;font-weight:400">${poi.subtitle}</div>`;
+          }
 
+          marker.bindTooltip(tipHtml, { direction: 'top', offset: [0, poi.type === 'stage' ? -22 : -13], className: 'sp-tooltip' });
           marker.on('click', () => selectPoi(poi.id, false));
           marker.addTo(markerGroup);
-          markerById.set(poi.id, marker);
         });
 
         renderCustomRouteOverlay();
@@ -1408,12 +1784,14 @@
       }
 
       // =========================================================================
-      // 5. DETAIL PANEL & DIRECTORY SIDEBAR
+      // 6. DETAIL PANEL (ANIMATED HERO + FULL TIMETABLE + GOOGLE MAPS)
       // =========================================================================
       function renderDetailPanel() {
         const panel = document.getElementById('detail-panel');
         const poi = POIS.find((p) => p.id === state.selectedId) || POIS[0];
         const inRoute = state.routeIds.includes(poi.id);
+        const nowStr = formatOffsetTime(state.timeOffset);
+        const activeSlots = getStageActiveSlots(poi, state.timeOffset);
 
         let nearestHtml = '';
         if (poi.type !== 'transit') {
@@ -1427,54 +1805,93 @@
           }
         }
 
-        panel.innerHTML = `
-          <div class="detail-main">
-            <div class="badges-row">
-              <span class="pill pill-muted">${poi.num ? `Punkt ${poi.num} · ` : ''}${typeLabel(poi.type)}</span>
-              ${poi.badge ? `<span class="pill pill-brand">${poi.badge}</span>` : ''}
-              ${poi.closedEarly ? `<span class="pill pill-warn">Suletakse ~21:00</span>` : ''}
-              ${poi.lines ? lineBadgesHtml(poi.lines) : ''}
-            </div>
-            <h2>${poi.name}</h2>
-            <p class="detail-sub">${poi.subtitle || ''}</p>
-            ${poi.program ? `<p class="detail-desc">${poi.program}</p>` : ''}
-            <div class="detail-meta">
-              <span><strong>Aeg:</strong> ${poi.time}</span>
-              <span><strong>Aadress:</strong> ${poi.address}</span>
-              <span><strong>GPS:</strong> <code>${poi.lat.toFixed(4)}, ${poi.lng.toFixed(4)}</code></span>
-            </div>
-            ${nearestHtml}
-            ${poi.tips ? `<p class="detail-tip">💡 ${poi.tips}</p>` : ''}
-          </div>
+        const animCardHtml = poi.type === 'stage'
+          ? `<div class="stage-anim-card">
+               ${stageAnimSvg(poi.id, 'hero')}
+               <div class="stage-anim-caption">${poi.animLabel}</div>
+             </div>`
+          : '';
 
-          <div class="detail-actions">
-            <a href="${gmapsPlaceUrl(poi)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              Ava Google Mapsis ↗
-            </a>
-            <a href="${gmapsWalkUrl(poi)}" target="_blank" rel="noopener noreferrer" class="btn">
-              🚶 Jaluta siia (Google Maps)
-            </a>
-            <button id="btn-detail-route" type="button" class="btn">
-              ${inRoute ? '✓ Teekonnas (eemalda)' : '+ Lisa minu teekonda'}
-            </button>
+        let scheduleHtml = '';
+        if (poi.schedule && poi.schedule.length) {
+          const rows = poi.schedule.map((slot) => {
+            const isNow = state.timeOffset >= slot.start && state.timeOffset < slot.end;
+            return `
+              <li class="schedule-row${isNow ? ' is-now' : ''}">
+                <span class="schedule-time">${slot.label}</span>
+                <div>
+                  <span class="schedule-act">${slot.act}</span>
+                  <span class="schedule-note">${slot.note}</span>
+                </div>
+                <div>${isNow ? '<span class="pill pill-live">● Laval</span>' : ''}</div>
+              </li>`;
+          }).join('');
+
+          scheduleHtml = `
+            <div class="schedule-box">
+              <h3>
+                <span>📅 Ajakava — ${poi.name} (31.12.2026)</span>
+                <span style="font-size:11.5px;color:var(--muted)">Valitud kell: ${nowStr}</span>
+              </h3>
+              <ul class="schedule-list">${rows}</ul>
+            </div>`;
+        }
+
+        panel.innerHTML = `
+          <div class="detail-top">
+            ${animCardHtml}
+            <div class="detail-main">
+              <div class="badges-row">
+                <span class="pill pill-muted">${poi.num ? `Punkt ${poi.num} · ` : ''}${typeLabel(poi.type)}</span>
+                ${poi.badge ? `<span class="pill pill-brand">${poi.badge}</span>` : ''}
+                ${activeSlots.length ? `<span class="pill pill-live">● ${nowStr} laval</span>` : ''}
+                ${poi.closedEarly ? `<span class="pill pill-warn">Suletakse ~21:00</span>` : ''}
+                ${poi.lines ? lineBadgesHtml(poi.lines) : ''}
+              </div>
+              <h2>${poi.name}</h2>
+              <p class="detail-sub">${poi.subtitle || ''}</p>
+              <div class="detail-meta">
+                <span><strong>Avatud:</strong> ${poi.time}</span>
+                <span><strong>Aadress:</strong> ${poi.address}</span>
+                <span><strong>GPS:</strong> <code>${poi.lat.toFixed(4)}, ${poi.lng.toFixed(4)}</code></span>
+              </div>
+              ${nearestHtml}
+              ${poi.tips ? `<p class="detail-tip">💡 ${poi.tips}</p>` : ''}
+            </div>
+
+            <div class="detail-actions">
+              <a href="${gmapsPlaceUrl(poi)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Ava Google Mapsis ↗
+              </a>
+              <a href="${gmapsWalkUrl(poi)}" target="_blank" rel="noopener noreferrer" class="btn">
+                🚶 Jaluta siia
+              </a>
+              <button id="btn-detail-route" type="button" class="btn">
+                ${inRoute ? '✓ Teekonnas (eemalda)' : '+ Lisa teekonda'}
+              </button>
+            </div>
           </div>
+          ${scheduleHtml}
         `;
 
         document.getElementById('btn-detail-route').addEventListener('click', () => toggleRouteStop(poi.id));
       }
 
+      // =========================================================================
+      // 7. RIGHT SIDEBAR DIRECTORY (WITH FULL COMPACT SCHEDULE ON EVERY STAGE!)
+      // =========================================================================
       function renderDirectory() {
         const listEl = document.getElementById('poi-list');
-        document.getElementById('food-tip-banner').hidden = state.activeTab !== 'food';
-
         const q = state.search.trim().toLowerCase();
+
         const items = POIS.filter((poi) => {
           if (state.activeTab === 'stage' && poi.type !== 'stage') return false;
           if (state.activeTab === 'food' && poi.type !== 'food') return false;
           if (state.activeTab === 'transit' && poi.type !== 'transit') return false;
           if (state.activeTab === 'logistics' && poi.type !== 'access' && poi.type !== 'firstaid') return false;
           if (q) {
-            const hay = `${poi.name} ${poi.subtitle || ''} ${poi.program || ''} ${poi.address || ''} ${(poi.lines || []).join(' ')}`.toLowerCase();
+            const schedTxt = (poi.schedule || []).map((s) => `${s.label} ${s.act} ${s.note}`).join(' ');
+            const hay = `${poi.name} ${poi.subtitle || ''} ${schedTxt} ${poi.address || ''} ${(poi.lines || []).join(' ')}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1494,15 +1911,27 @@
 
           let badgeHtml = '';
           if (poi.type === 'stage') {
-            badgeHtml = `<div class="sp-marker sp-stage" style="width:26px;height:26px;font-size:12px;flex-shrink:0;box-shadow:none">${poi.num}</div>`;
+            badgeHtml = `<div class="sidebar-anim-badge"><span class="sidebar-anim-num">${poi.num}</span>${stageAnimSvg(poi.id, 'pin')}</div>`;
           } else if (poi.type === 'food') {
-            badgeHtml = `<div class="sp-marker sp-food${poi.walkFriendly ? '' : ' sp-food-sitdown'}" style="width:26px;height:26px;flex-shrink:0;box-shadow:none">${FORK_SVG}</div>`;
+            badgeHtml = `<div class="sp-marker sp-food" style="width:26px;height:26px;flex-shrink:0;box-shadow:none">${FORK_SVG}</div>`;
           } else if (poi.type === 'transit') {
             badgeHtml = `<div class="sp-marker sp-transit${poi.closedEarly ? ' sp-transit-closed' : ''}" style="width:26px;height:26px;flex-shrink:0;box-shadow:none">${poi.lines.includes('S') ? 'U/S' : 'U'}</div>`;
           } else if (poi.type === 'access') {
             badgeHtml = `<div class="sp-marker sp-access" style="width:24px;height:24px;flex-shrink:0;box-shadow:none">→</div>`;
           } else {
             badgeHtml = `<div class="sp-marker sp-firstaid" style="width:24px;height:24px;flex-shrink:0;box-shadow:none">+</div>`;
+          }
+
+          let miniSchedHtml = '';
+          if (poi.schedule && poi.schedule.length) {
+            const lines = poi.schedule.map((s) => {
+              const isActive = state.timeOffset >= s.start && state.timeOffset < s.end;
+              return `<div class="mini-sched-line${isActive ? ' is-active' : ''}">
+                <span class="mini-sched-t">${s.label.replace(' – ', '–')}</span>
+                <span>${isActive ? '● ' : ''}${s.act}</span>
+              </div>`;
+            }).join('');
+            miniSchedHtml = `<div class="mini-sched">${lines}</div>`;
           }
 
           li.innerHTML = `
@@ -1515,6 +1944,7 @@
                 </div>
                 <p class="poi-item-sub">${poi.subtitle || poi.address}</p>
               </button>
+              ${miniSchedHtml}
               <div class="poi-item-links">
                 <a href="${gmapsPlaceUrl(poi)}" target="_blank" rel="noopener noreferrer" class="link-gmaps">Google Maps ↗</a>
                 <span aria-hidden="true">·</span>
@@ -1540,8 +1970,19 @@
       }
 
       // =========================================================================
-      // 6. ROUTE BUILDER, SHARE & KML EXPORT
+      // 8. TIMELINE, ROUTE BUILDER, SHARE & KML EXPORT
       // =========================================================================
+      function updateTimeUI() {
+        document.getElementById('time-readout').textContent = formatOffsetTime(state.timeOffset);
+        document.getElementById('time-slider').value = String(state.timeOffset);
+        const stages = POIS.filter((p) => p.type === 'stage');
+        const activeCount = stages.filter((s) => getStageActiveSlots(s, state.timeOffset).length > 0).length;
+        document.getElementById('active-stages-count').textContent = `${activeCount}/${stages.length} lava käib`;
+        renderMarkers();
+        renderDetailPanel();
+        renderDirectory();
+      }
+
       function toggleRouteStop(id) {
         const idx = state.routeIds.indexOf(id);
         if (idx >= 0) state.routeIds.splice(idx, 1);
@@ -1623,14 +2064,15 @@
       function downloadKml() {
         const groups = [
           { type: 'stage', label: 'Wiener Silvesterpfad 2026 (Lavad 1-8)' },
-          { type: 'food', label: 'Söögikohad & Kohvikud' },
           { type: 'transit', label: 'U-Bahn & S-Bahn jaamad' },
           { type: 'access', label: 'Sissepääsud (Zugang)' },
-          { type: 'firstaid', label: 'Esmaabi (Erste Hilfe)' }
+          { type: 'firstaid', label: 'Esmaabi (Erste Hilfe)' },
+          { type: 'food', label: 'Söögikohad (valikuline)' }
         ];
         const folders = groups.map((grp) => {
           const placemarks = POIS.filter((p) => p.type === grp.type).map((p) => {
-            const desc = [p.subtitle, p.time, p.program, p.tips, p.address].filter(Boolean).join('\n');
+            const sched = (p.schedule || []).map((s) => `${s.label}: ${s.act} (${s.note})`).join('\n');
+            const desc = [p.subtitle, sched, p.tips, p.address].filter(Boolean).join('\n');
             return `      <Placemark>\n        <name>${escapeXml(p.num ? `${p.num}. ${p.name}` : p.name)}</name>\n        <description>${escapeXml(desc)}</description>\n        <Point><coordinates>${p.lng},${p.lat},0</coordinates></Point>\n      </Placemark>`;
           }).join('\n');
           return `    <Folder>\n      <name>${escapeXml(grp.label)}</name>\n${placemarks}\n    </Folder>`;
@@ -1650,7 +2092,7 @@
       }
 
       // =========================================================================
-      // 7. EVENTS & INTERACTION
+      // 9. WIRING EVENTS
       // =========================================================================
       function selectPoi(id, panToPoint) {
         state.selectedId = id;
@@ -1694,6 +2136,30 @@
         renderDirectory();
       });
 
+      // Timeline scrubber & presets
+      document.getElementById('time-slider').addEventListener('input', (e) => {
+        state.timeOffset = Number(e.target.value);
+        updateTimeUI();
+      });
+      document.querySelectorAll('.time-jump').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.timeOffset = Number(btn.dataset.min);
+          updateTimeUI();
+        });
+      });
+      document.getElementById('btn-time-now').addEventListener('click', () => {
+        // Compute current Vienna time (Europe/Vienna) mapped onto 14:00..02:00 window
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
+        const hh = Number(parts.find((p) => p.type === 'hour')?.value || 22);
+        const mm = Number(parts.find((p) => p.type === 'minute')?.value || 0);
+        let offset = (hh >= 14 ? (hh - 14) * 60 + mm : (hh < 3 ? (hh + 10) * 60 + mm : 0));
+        offset = Math.max(0, Math.min(720, Math.round(offset / 15) * 15));
+        state.timeOffset = offset;
+        updateTimeUI();
+        showToast(`Viini aeg: ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`);
+      });
+
       // Quick Map Views
       document.getElementById('btn-view-inner').addEventListener('click', () => {
         map.fitBounds([[48.2005, 16.3550], [48.2168, 16.3805]], { padding: [24, 24] });
@@ -1729,19 +2195,14 @@
         );
       });
 
-      // Basemap selector
-      document.getElementById('basemap-select').addEventListener('change', (e) => {
-        setBasemap(e.target.value);
-      });
+      document.getElementById('basemap-select').addEventListener('change', (e) => setBasemap(e.target.value));
 
-      // Theme toggle (also switches map between Light/Dark Vienna map)
       document.getElementById('btn-theme').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyTheme();
         setBasemap(state.theme === 'dark' ? 'vienna-dark' : 'vienna');
       });
 
-      // Share button (copies link with selected POI + custom route)
       document.getElementById('btn-share').addEventListener('click', async () => {
         const url = new URL(window.location.href);
         const params = new URLSearchParams();
@@ -1752,7 +2213,7 @@
 
         if (navigator.share) {
           try {
-            await navigator.share({ title: 'Wiener Silvesterpfad 2026 kaart', text: 'Viini aastavahetuse kaart koos söögikohtade ja Google Mapsi linkidega', url: shareUrl });
+            await navigator.share({ title: 'Wiener Silvesterpfad 2026 kaart & ajakava', text: 'Viini aastavahetuse kaart, lavade ajakava ja Google Mapsi lingid', url: shareUrl });
             return;
           } catch {}
         }
@@ -1786,8 +2247,8 @@
         btn.addEventListener('click', () => {
           const presets = {
             classic: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7'],
-            foodwalk: ['food-bitzinger', 'stage-6', 'stage-5', 'food-hoher-markt', 'stage-3', 'stage-2', 'stage-1'],
-            afternoon: ['food-central', 'stage-2', 'food-demel', 'stage-4', 'food-kameel', 'stage-5']
+            evening: ['stage-2', 'stage-3', 'stage-5', 'stage-1'],
+            dance: ['stage-4', 'stage-6', 'stage-7']
           };
           state.routeIds = [...(presets[btn.dataset.preset] || [])];
           updateRouteUI();
@@ -1798,9 +2259,7 @@
       });
 
       // Initial render
-      renderMarkers();
-      renderDetailPanel();
-      renderDirectory();
+      updateTimeUI();
       updateRouteUI();
     })();
   </script>
