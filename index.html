@@ -725,9 +725,10 @@
     .stage-anim-card.is-ringing {
       box-shadow: 0 0 0 2px #fde047, 0 0 24px rgba(253, 224, 71, 0.45);
     }
-    .stage-anim-card.is-ringing .anim-bell {
-      animation-duration: 0.9s;
-    }
+    .stage-anim-card.is-ringing .anim-bell { animation-duration: 0.9s; }
+    .stage-anim-card.is-ringing .anim-waltz { animation-duration: 1.15s; }
+    .stage-anim-card.is-ringing .anim-spin-slow { animation-duration: 3.5s; }
+    .stage-anim-card.is-ringing .anim-spin-med { animation-duration: 1.2s; }
     @media (max-width: 767px) {
       .bell-btn { margin-top: 0; margin-left: auto; }
     }
@@ -1140,6 +1141,9 @@
         <a id="btn-home-transit" href="https://www.google.com/maps/dir/?api=1&amp;destination=Forsthausgasse+11,+1200+Wien,+Austria&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
           🏠 Koju (Forsthausgasse 11)
         </a>
+        <button id="btn-quick-waltz" type="button" class="btn" title="Mängi Doonau valssi">
+          🎻 Valss
+        </button>
         <a id="btn-default-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn">
           📍 Vanalinna rada
         </a>
@@ -1462,122 +1466,393 @@
       }
 
       // =========================================================================
-      // 1b. PUMMERIN BRONZE CATHEDRAL BELL SYNTHESIZER (Web Audio API, C2/C3)
+      // 1b. WEB AUDIO SYNTHESIZER — PUMMERIN BELL, BLUE DANUBE WALTZ & ALL 8 STAGES
       // =========================================================================
-      let bellCtx = null;
-      let bellTimers = [];
-      let bellActiveNodes = [];
-      let bellRinging = false;
+      let audioCtx = null;
+      let audioTimers = [];
+      let audioActiveGains = [];
+      let playingStageId = null;
 
-      function stopPummerin() {
-        bellTimers.forEach((t) => clearTimeout(t));
-        bellTimers = [];
-        const now = bellCtx ? bellCtx.currentTime : 0;
-        bellActiveNodes.forEach((g) => {
-          try {
-            g.gain.cancelScheduledValues(now);
-            g.gain.setTargetAtTime(0.0001, now, 0.08);
-          } catch {}
-        });
-        bellActiveNodes = [];
-        bellRinging = false;
+      const STAGE_AUDIO_LABELS = {
+        'stage-1': '🎆 Peo-biit',
+        'stage-2': '💃 Salsa rütm',
+        'stage-3': '🎸 Roki riff',
+        'stage-4': '🎻 Doonau valss',
+        'stage-5': '🔔 Pummerini kell',
+        'stage-6': '🎧 DJ-biit',
+        'stage-7': '🪩 80s disko',
+        'stage-8': '🎡 Prateri valss'
+      };
+
+      function syncAudioButtons() {
         const card = document.querySelector('.stage-anim-card');
-        if (card) card.classList.remove('is-ringing');
-        const btn = document.getElementById('btn-ring-pummerin');
-        if (btn) btn.textContent = '🔔 Helista kella';
+        const btn = document.getElementById('btn-stage-audio');
+        const quickWaltz = document.getElementById('btn-quick-waltz');
+
+        if (quickWaltz) {
+          quickWaltz.textContent = playingStageId === 'stage-4' ? '🔇 Stopp valss' : '🎻 Valss';
+        }
+        if (card && btn) {
+          const sid = btn.dataset.stageId;
+          const isThisPlaying = playingStageId === sid;
+          card.classList.toggle('is-ringing', isThisPlaying);
+          btn.textContent = isThisPlaying ? '🔇 Vaigista' : (STAGE_AUDIO_LABELS[sid] || '🔊 Mängi');
+        }
       }
 
-      function strikePummerin(ctx, startTime) {
-        // Real Stephansdom Pummerin strike pitch ~C3 (130.81 Hz) + deep C2 hum (65.41 Hz)
-        // European minor-third bronze bell harmonic series
+      function stopStageAudio() {
+        audioTimers.forEach((t) => clearTimeout(t));
+        audioTimers = [];
+        const now = audioCtx ? audioCtx.currentTime : 0;
+        audioActiveGains.forEach((g) => {
+          try {
+            g.gain.cancelScheduledValues(now);
+            g.gain.setTargetAtTime(0.0001, now, 0.06);
+          } catch {}
+        });
+        audioActiveGains = [];
+        playingStageId = null;
+        syncAudioButtons();
+      }
+
+      function getMaster(ctx, startTime, vol = 0.5) {
+        const m = ctx.createGain();
+        m.gain.setValueAtTime(vol, startTime);
+        m.connect(ctx.destination);
+        audioActiveGains.push(m);
+        return m;
+      }
+
+      function playTone(ctx, dest, freq, start, dur, type = 'triangle', amp = 0.22, attack = 0.015) {
+        if (!freq) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(amp, start + attack);
+        g.gain.exponentialRampToValueAtTime(0.0005, start + dur);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(start);
+        osc.stop(start + dur + 0.05);
+      }
+
+      function playKick(ctx, dest, start, amp = 0.42) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, start);
+        osc.frequency.exponentialRampToValueAtTime(42, start + 0.14);
+        g.gain.setValueAtTime(amp, start);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(start);
+        osc.stop(start + 0.2);
+      }
+
+      function playHat(ctx, dest, start, amp = 0.1, dur = 0.045) {
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * (dur * 0.35)));
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(6500, start);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(amp, start);
+        src.connect(hp); hp.connect(g); g.connect(dest);
+        src.start(start);
+      }
+
+      // 5. Stephansplatz — Pummerin Bronze Cathedral Bell (C2/C3 minor third partials)
+      function strikePummerin(ctx, master, startTime) {
         const partials = [
-          { freq: 65.41,  amp: 0.34, decay: 6.2 }, // Hum (C2)
-          { freq: 130.81, amp: 0.42, decay: 4.8 }, // Prime / Strike (C3)
-          { freq: 155.56, amp: 0.24, decay: 3.9 }, // Minor third (Eb3)
-          { freq: 196.00, amp: 0.16, decay: 3.1 }, // Fifth (G3)
-          { freq: 261.63, amp: 0.22, decay: 2.5 }, // Nominal / Octave (C4)
-          { freq: 311.13, amp: 0.09, decay: 1.8 }, // Upper third (Eb4)
-          { freq: 392.00, amp: 0.08, decay: 1.4 }, // Twelfth (G4)
-          { freq: 523.25, amp: 0.06, decay: 0.9 }  // Double octave shimmer (C5)
+          { freq: 65.41,  amp: 0.34, decay: 6.2 },
+          { freq: 130.81, amp: 0.42, decay: 4.8 },
+          { freq: 155.56, amp: 0.24, decay: 3.9 },
+          { freq: 196.00, amp: 0.16, decay: 3.1 },
+          { freq: 261.63, amp: 0.22, decay: 2.5 },
+          { freq: 311.13, amp: 0.09, decay: 1.8 },
+          { freq: 392.00, amp: 0.08, decay: 1.4 },
+          { freq: 523.25, amp: 0.06, decay: 0.9 }
         ];
-
-        const master = ctx.createGain();
-        master.gain.setValueAtTime(0.62, startTime);
-        master.connect(ctx.destination);
-        bellActiveNodes.push(master);
-
         partials.forEach((p, idx) => {
-          const osc = ctx.createOscillator();
-          const osc2 = ctx.createOscillator(); // Subtle detune for warm bronze beating
+          const o1 = ctx.createOscillator();
+          const o2 = ctx.createOscillator();
           const g = ctx.createGain();
-          osc.type = 'sine';
-          osc2.type = 'sine';
-          osc.frequency.setValueAtTime(p.freq, startTime);
-          osc2.frequency.setValueAtTime(p.freq * (idx % 2 === 0 ? 1.0022 : 0.9978), startTime);
-
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.setValueAtTime(p.freq, startTime);
+          o2.frequency.setValueAtTime(p.freq * (idx % 2 === 0 ? 1.0022 : 0.9978), startTime);
           g.gain.setValueAtTime(0.0001, startTime);
           g.gain.linearRampToValueAtTime(p.amp, startTime + 0.014);
           g.gain.exponentialRampToValueAtTime(0.0004, startTime + p.decay);
-
-          osc.connect(g);
-          osc2.connect(g);
-          g.connect(master);
-
-          osc.start(startTime);
-          osc2.start(startTime);
-          osc.stop(startTime + p.decay + 0.1);
-          osc2.stop(startTime + p.decay + 0.1);
+          o1.connect(g); o2.connect(g); g.connect(master);
+          o1.start(startTime); o2.start(startTime);
+          o1.stop(startTime + p.decay + 0.1); o2.stop(startTime + p.decay + 0.1);
         });
-
-        // Short bronze clapper strike transient
-        const noiseLen = Math.floor(ctx.sampleRate * 0.06);
-        const buf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const len = Math.floor(ctx.sampleRate * 0.06);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
         const data = buf.getChannelData(0);
-        for (let i = 0; i < noiseLen; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
-        }
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
         const src = ctx.createBufferSource();
         src.buffer = buf;
         const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(780, startTime);
-        bp.Q.setValueAtTime(2.2, startTime);
+        bp.type = 'bandpass'; bp.frequency.setValueAtTime(780, startTime); bp.Q.setValueAtTime(2.2, startTime);
         const ng = ctx.createGain();
         ng.gain.setValueAtTime(0.28, startTime);
         ng.gain.exponentialRampToValueAtTime(0.001, startTime + 0.06);
-        src.connect(bp);
-        bp.connect(ng);
-        ng.connect(master);
+        src.connect(bp); bp.connect(ng); ng.connect(master);
         src.start(startTime);
       }
 
-      function togglePummerin() {
-        if (bellRinging) {
-          stopPummerin();
+      // 4. Graben — An der schönen blauen Donau (The Blue Danube Waltz in D major, 3/4!)
+      function playBlueDanube(ctx, master, t0) {
+        const b = 0.36; // 3/4 Viennese waltz beat (~166 BPM, lilting 1-2-3!)
+        const N = {
+          D2: 73.42, G2: 98.00, A2: 110.00,
+          C4: 277.18, D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+          Cs5: 554.37, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.00, B5: 987.77, D6: 1174.66
+        };
+
+        // Warm orchestral string voice (layered slightly detuned triangles + lowpass)
+        const strFilter = ctx.createBiquadFilter();
+        strFilter.type = 'lowpass';
+        strFilter.frequency.setValueAtTime(2200, t0);
+        strFilter.connect(master);
+
+        const stringNote = (freq, start, dur, amp = 0.2) => {
+          playTone(ctx, strFilter, freq, start, dur, 'sawtooth', amp * 0.45, 0.035);
+          playTone(ctx, strFilter, freq * 1.003, start, dur, 'triangle', amp * 0.75, 0.03);
+        };
+
+        // Helper for 3/4 waltz bar accompaniment (oom-pah-pah)
+        const waltzBar = (barStart, bass, chord) => {
+          playTone(ctx, strFilter, bass, barStart, b * 0.9, 'triangle', 0.28, 0.015);
+          chord.forEach((f) => {
+            playTone(ctx, strFilter, f, barStart + b * 1.02, b * 0.65, 'triangle', 0.085, 0.01);
+            playTone(ctx, strFilter, f, barStart + b * 2.02, b * 0.65, 'triangle', 0.075, 0.01);
+          });
+        };
+
+        const chD  = [N.D4, N.Fs4, N.A4];
+        const chA7 = [N.C4, N.E4, N.G4, N.A4];
+        const chG  = [N.D4, N.G4, N.B4];
+
+        // 16 iconic bars of Blue Danube Waltz #1!
+        // Phrase 1 (D): D4 | D4 Fs4 A4 | A4 (A5 A5) | - (Fs5 Fs5)
+        stringNote(N.D4,  t0 + 0 * b, b * 0.95);
+        stringNote(N.D4,  t0 + 1 * b, b * 0.95);
+        stringNote(N.Fs4, t0 + 2 * b, b * 0.95);
+        stringNote(N.A4,  t0 + 3 * b, b * 0.95);
+        stringNote(N.A4,  t0 + 4 * b, b * 1.9);
+        stringNote(N.A5,  t0 + 5 * b, b * 0.65, 0.17);
+        stringNote(N.A5,  t0 + 6 * b, b * 0.65, 0.17);
+        stringNote(N.Fs5, t0 + 8 * b, b * 0.65, 0.17);
+        stringNote(N.Fs5, t0 + 9 * b, b * 0.65, 0.17);
+
+        // Phrase 2 (D -> A7): D4 | D4 Fs4 A4 | A4 (A5 A5) | - (G5 G5)
+        stringNote(N.D4,  t0 + 10 * b, b * 0.95);
+        stringNote(N.D4,  t0 + 11 * b, b * 0.95);
+        stringNote(N.Fs4, t0 + 12 * b, b * 0.95);
+        stringNote(N.A4,  t0 + 13 * b, b * 0.95);
+        stringNote(N.A4,  t0 + 14 * b, b * 1.9);
+        stringNote(N.A5,  t0 + 15 * b, b * 0.65, 0.17);
+        stringNote(N.A5,  t0 + 16 * b, b * 0.65, 0.17);
+        stringNote(N.G5,  t0 + 18 * b, b * 0.65, 0.17);
+        stringNote(N.G5,  t0 + 19 * b, b * 0.65, 0.17);
+
+        // Phrase 3 (A7): C#4 | C#4 E4 B4 | B4 (B5 B5) | - (G5 G5)
+        stringNote(N.C4,  t0 + 20 * b, b * 0.95);
+        stringNote(N.C4,  t0 + 21 * b, b * 0.95);
+        stringNote(N.E4,  t0 + 22 * b, b * 0.95);
+        stringNote(N.B4,  t0 + 23 * b, b * 0.95);
+        stringNote(N.B4,  t0 + 24 * b, b * 1.9);
+        stringNote(N.B5,  t0 + 25 * b, b * 0.65, 0.17);
+        stringNote(N.B5,  t0 + 26 * b, b * 0.65, 0.17);
+        stringNote(N.G5,  t0 + 28 * b, b * 0.65, 0.17);
+        stringNote(N.G5,  t0 + 29 * b, b * 0.65, 0.17);
+
+        // Phrase 4 (A7 -> D): C#4 | C#4 E4 B4 | B4 (B5 B5) | - (Fs5 Fs5) -> D5 cadence
+        stringNote(N.C4,  t0 + 30 * b, b * 0.95);
+        stringNote(N.C4,  t0 + 31 * b, b * 0.95);
+        stringNote(N.E4,  t0 + 32 * b, b * 0.95);
+        stringNote(N.B4,  t0 + 33 * b, b * 0.95);
+        stringNote(N.B4,  t0 + 34 * b, b * 1.9);
+        stringNote(N.B5,  t0 + 35 * b, b * 0.65, 0.17);
+        stringNote(N.B5,  t0 + 36 * b, b * 0.65, 0.17);
+        stringNote(N.Fs5, t0 + 38 * b, b * 0.65, 0.17);
+        stringNote(N.Fs5, t0 + 39 * b, b * 0.65, 0.17);
+
+        // Finale soaring D6 -> A5 -> Fs5 -> D5 chord!
+        stringNote(N.D4,  t0 + 40 * b, b * 0.9);
+        stringNote(N.Fs4, t0 + 41 * b, b * 0.9);
+        stringNote(N.A4,  t0 + 42 * b, b * 0.9);
+        stringNote(N.D5,  t0 + 43 * b, b * 2.8, 0.24);
+        stringNote(N.Fs5, t0 + 43 * b, b * 2.8, 0.18);
+        stringNote(N.A5,  t0 + 43 * b, b * 2.8, 0.14);
+
+        // Oom-pah-pah waltz accompaniment bars (aligned to beat 1 at 1, 4, 7, 10...)
+        const barSpec = [
+          [1, N.D2, chD], [4, N.D2, chD], [7, N.D2, chD],
+          [11, N.D2, chD], [14, N.A2, chA7], [17, N.A2, chA7],
+          [21, N.A2, chA7], [24, N.A2, chA7], [27, N.A2, chA7],
+          [31, N.A2, chA7], [34, N.D2, chD], [37, N.D2, chD],
+          [40, N.G2, chG], [43, N.D2, chD]
+        ];
+        barSpec.forEach(([startBeat, bass, chord]) => waltzBar(t0 + startBeat * b, bass, chord));
+        return Math.ceil((46 * b + 0.6) * 1000);
+      }
+
+      // 8. Prater — Carousel / Calliope Fairground Waltz
+      function playPraterCalliope(ctx, master, t0) {
+        const b = 0.31;
+        const notes = [
+          [523.25, 0, 2], [659.25, 2, 1], [783.99, 3, 2], [659.25, 5, 1],
+          [698.46, 6, 2], [587.33, 8, 1], [659.25, 9, 3],
+          [523.25, 12, 2], [659.25, 14, 1], [880.00, 15, 2], [783.99, 17, 1],
+          [698.46, 18, 1], [659.25, 19, 1], [587.33, 20, 1], [523.25, 21, 3]
+        ];
+        notes.forEach(([f, st, d]) => {
+          playTone(ctx, master, f, t0 + st * b, d * b * 0.92, 'triangle', 0.2, 0.02);
+          playTone(ctx, master, f * 2, t0 + st * b, d * b * 0.85, 'sine', 0.07, 0.02);
+        });
+        const basses = [130.81, 130.81, 174.61, 130.81, 130.81, 174.61, 196.00, 130.81];
+        basses.forEach((bf, i) => {
+          playTone(ctx, master, bf, t0 + i * 3 * b, b * 0.8, 'triangle', 0.24);
+          playTone(ctx, master, bf * 2.5, t0 + (i * 3 + 1) * b, b * 0.5, 'sine', 0.12);
+          playTone(ctx, master, bf * 2.5, t0 + (i * 3 + 2) * b, b * 0.5, 'sine', 0.11);
+        });
+        return Math.ceil((25 * b + 0.5) * 1000);
+      }
+
+      // 1. Rathausplatz — Upbeat Pop & Party Synth
+      function playPopParty(ctx, master, t0) {
+        const step = 0.235; // ~127 BPM 8th notes
+        const prog = [261.63, 329.63, 392.00, 523.25, 220.00, 261.63, 329.63, 440.00, 174.61, 220.00, 261.63, 349.23, 196.00, 246.94, 293.66, 392.00];
+        for (let i = 0; i < 32; i++) {
+          const t = t0 + i * step;
+          if (i % 2 === 0) playKick(ctx, master, t, 0.36);
+          if (i % 2 === 1) playHat(ctx, master, t, 0.08);
+          playTone(ctx, master, prog[i % prog.length], t, step * 0.85, 'sawtooth', 0.12, 0.01);
+          playTone(ctx, master, prog[i % prog.length] / 2, t, step * 0.9, 'triangle', 0.16, 0.01);
+        }
+        return Math.ceil((32 * step + 0.5) * 1000);
+      }
+
+      // 2. Freyung — Latin Salsa Clave & Piano Montuno
+      function playSalsa(ctx, master, t0) {
+        const step = 0.145; // 16th-note Latin groove
+        const clave = [0, 3, 6, 10, 12]; // 3-2 son clave!
+        const montuno = [[0, 261.63], [2, 329.63], [3, 392.00], [6, 440.00], [8, 392.00], [10, 329.63], [12, 293.66], [14, 349.23]];
+        for (let bar = 0; bar < 4; bar++) {
+          const b0 = t0 + bar * 16 * step;
+          clave.forEach((s) => playTone(ctx, master, 1480, b0 + s * step, 0.04, 'sine', 0.22, 0.002));
+          montuno.forEach(([s, f]) => {
+            playTone(ctx, master, f, b0 + s * step, step * 1.4, 'triangle', 0.18, 0.008);
+            playTone(ctx, master, f * 1.25, b0 + s * step, step * 1.3, 'sine', 0.1, 0.008);
+          });
+          playTone(ctx, master, 130.81, b0 + 6 * step, step * 3, 'triangle', 0.25);
+          playTone(ctx, master, 196.00, b0 + 12 * step, step * 3, 'triangle', 0.25);
+        }
+        return Math.ceil((64 * step + 0.5) * 1000);
+      }
+
+      // 3. Am Hof — Rock Guitar Riff
+      function playRockRiff(ctx, master, t0) {
+        const step = 0.22;
+        const riff = [164.81, 164.81, 196.00, 220.00, 164.81, 196.00, 246.94, 220.00];
+        for (let rep = 0; rep < 4; rep++) {
+          riff.forEach((f, idx) => {
+            const t = t0 + (rep * 8 + idx) * step;
+            if (idx % 2 === 0) playKick(ctx, master, t, 0.34);
+            if (idx % 4 === 2) playHat(ctx, master, t, 0.14, 0.09);
+            playTone(ctx, master, f, t, step * 0.85, 'sawtooth', 0.15, 0.008);
+            playTone(ctx, master, f * 1.5, t, step * 0.8, 'square', 0.07, 0.008); // Power chord fifth
+          });
+        }
+        return Math.ceil((32 * step + 0.5) * 1000);
+      }
+
+      // 6. Kärntner Straße — Club DJ House Beat
+      function playDjBeat(ctx, master, t0) {
+        const step = 0.24; // 125 BPM 8ths
+        const bass = [110, 0, 110, 130.81, 146.83, 0, 130.81, 98];
+        for (let i = 0; i < 32; i++) {
+          const t = t0 + i * step;
+          if (i % 2 === 0) playKick(ctx, master, t, 0.42);
+          if (i % 2 === 1) playHat(ctx, master, t, 0.11, 0.07);
+          const bf = bass[i % bass.length];
+          if (bf) playTone(ctx, master, bf, t, step * 0.8, 'sawtooth', 0.18, 0.01);
+          if (i % 8 === 0 || i % 8 === 3) {
+            [440, 523.25, 659.25].forEach((c) => playTone(ctx, master, c, t, step * 1.3, 'triangle', 0.09, 0.015));
+          }
+        }
+        return Math.ceil((32 * step + 0.5) * 1000);
+      }
+
+      // 7. Neuer Markt — 80s Disco Octave Bass & Retro Synth
+      function playDisco(ctx, master, t0) {
+        const step = 0.245;
+        const roots = [110, 110, 130.81, 130.81, 146.83, 146.83, 130.81, 98];
+        const lead  = [440, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25];
+        for (let i = 0; i < 32; i++) {
+          const t = t0 + i * step;
+          if (i % 2 === 0) playKick(ctx, master, t, 0.36);
+          if (i % 2 === 1) playHat(ctx, master, t, 0.12, 0.08);
+          const r = roots[Math.floor(i / 2) % roots.length];
+          playTone(ctx, master, i % 2 === 0 ? r : r * 2, t, step * 0.78, 'sawtooth', 0.15, 0.008);
+          if (i % 2 === 0) playTone(ctx, master, lead[(i / 2) % lead.length], t, step * 1.4, 'triangle', 0.16, 0.015);
+        }
+        return Math.ceil((32 * step + 0.5) * 1000);
+      }
+
+      function toggleStageAudio(stageId) {
+        if (playingStageId === stageId) {
+          stopStageAudio();
           return;
         }
+        stopStageAudio();
+
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) {
           showToast('Brauser ei toeta heli sünteesi.');
           return;
         }
-        if (!bellCtx) bellCtx = new AudioCtx();
-        if (bellCtx.state === 'suspended') bellCtx.resume();
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
-        bellRinging = true;
-        const card = document.querySelector('.stage-anim-card');
-        if (card) card.classList.add('is-ringing');
-        const btn = document.getElementById('btn-ring-pummerin');
-        if (btn) btn.textContent = '🔇 Vaigista';
+        playingStageId = stageId;
+        syncAudioButtons();
 
-        // 3 majestic cathedral tolls spaced 2.7s apart
-        const now = bellCtx.currentTime + 0.03;
-        [0, 2.7, 5.4].forEach((offsetSec) => strikePummerin(bellCtx, now + offsetSec));
+        const t0 = audioCtx.currentTime + 0.04;
+        const master = getMaster(audioCtx, t0, stageId === 'stage-5' ? 0.62 : 0.45);
+        let durationMs = 8000;
 
-        const endTimer = setTimeout(() => {
-          stopPummerin();
-        }, 11500);
-        bellTimers.push(endTimer);
+        if (stageId === 'stage-5') {
+          [0, 2.7, 5.4].forEach((s) => strikePummerin(audioCtx, master, t0 + s));
+          durationMs = 11500;
+        } else if (stageId === 'stage-4') {
+          durationMs = playBlueDanube(audioCtx, master, t0);
+        } else if (stageId === 'stage-8') {
+          durationMs = playPraterCalliope(audioCtx, master, t0);
+        } else if (stageId === 'stage-1') {
+          durationMs = playPopParty(audioCtx, master, t0);
+        } else if (stageId === 'stage-2') {
+          durationMs = playSalsa(audioCtx, master, t0);
+        } else if (stageId === 'stage-3') {
+          durationMs = playRockRiff(audioCtx, master, t0);
+        } else if (stageId === 'stage-6') {
+          durationMs = playDjBeat(audioCtx, master, t0);
+        } else if (stageId === 'stage-7') {
+          durationMs = playDisco(audioCtx, master, t0);
+        }
+
+        const endTimer = setTimeout(() => stopStageAudio(), durationMs);
+        audioTimers.push(endTimer);
       }
 
       // =========================================================================
@@ -2048,15 +2323,16 @@
           }
         }
 
-        const bellBtnHtml = poi.id === 'stage-5'
-          ? `<button id="btn-ring-pummerin" type="button" class="bell-btn">${bellRinging ? '🔇 Vaigista' : '🔔 Helista kella'}</button>`
+        const isStagePlaying = playingStageId === poi.id;
+        const audioBtnHtml = poi.type === 'stage'
+          ? `<button id="btn-stage-audio" data-stage-id="${poi.id}" type="button" class="bell-btn">${isStagePlaying ? '🔇 Vaigista' : (STAGE_AUDIO_LABELS[poi.id] || '🔊 Mängi')}</button>`
           : '';
 
         const animCardHtml = poi.type === 'stage'
-          ? `<div class="stage-anim-card${poi.id === 'stage-5' && bellRinging ? ' is-ringing' : ''}">
+          ? `<div class="stage-anim-card${isStagePlaying ? ' is-ringing' : ''}">
                ${stageAnimSvg(poi.id, 'hero')}
                <div class="stage-anim-caption">${poi.animLabel}</div>
-               ${bellBtnHtml}
+               ${audioBtnHtml}
              </div>`
           : '';
 
@@ -2124,8 +2400,8 @@
         `;
 
         document.getElementById('btn-detail-route').addEventListener('click', () => toggleRouteStop(poi.id));
-        const bellBtn = document.getElementById('btn-ring-pummerin');
-        if (bellBtn) bellBtn.addEventListener('click', togglePummerin);
+        const stageAudioBtn = document.getElementById('btn-stage-audio');
+        if (stageAudioBtn) stageAudioBtn.addEventListener('click', () => toggleStageAudio(poi.id));
       }
 
       // =========================================================================
@@ -2492,6 +2768,7 @@
       });
 
       document.getElementById('btn-kml').addEventListener('click', downloadKml);
+      document.getElementById('btn-quick-waltz').addEventListener('click', () => toggleStageAudio('stage-4'));
 
       // Route Dialog
       const routeDialog = document.getElementById('route-dialog');
