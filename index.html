@@ -1156,6 +1156,13 @@
     }
 
     /* Countdown & Weather pills */
+    .pill-countdown-ee {
+      background: linear-gradient(135deg, #0072ce, #1e293b);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.7);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
     .pill-countdown {
       background: linear-gradient(135deg, #5d255f, #a21caf);
       color: #fef08a;
@@ -1247,8 +1254,11 @@
     <header class="card site-header">
       <div>
         <div class="badges-row">
-          <button id="btn-countdown-pill" type="button" class="pill pill-countdown" title="Kliki kesköö komboks (Pummerin + Valss + Ilutulestik)">
-            ⏳ 2027-ni: <span id="countdown-text">--:--:--</span>
+          <button id="btn-countdown-ee" type="button" class="pill pill-countdown-ee" title="Eesti uus aasta (kl 23:00 Viini aja järgi) — kliki ilutulestikuks!">
+            🇪🇪 <span id="countdown-ee-text">--:--:--</span>
+          </button>
+          <button id="btn-countdown-pill" type="button" class="pill pill-countdown" title="Viini uus aasta (kl 00:00) — kliki Pummerin + Valss + Ilutulestik komboks!">
+            🇦🇹 <span id="countdown-text">--:--:--</span>
           </button>
           <button id="btn-weather-pill" type="button" class="pill pill-weather" title="Vaata Viini ööilma prognoosi">
             <span id="weather-pill-text">🌡️ Viin ...</span>
@@ -2391,7 +2401,7 @@
         { id: 'bingo-waltz',  label: '💃 Tantsisin Grabenil valssi' },
         { id: 'bingo-bell',   label: '🔔 Kuulsin kesköist Pummerini' },
         { id: 'bingo-pig',    label: '🐷 Leidsin õnnetooja (Glücksschwein)' },
-        { id: 'bingo-2027',   label: '🥂 Tervitasin 2027. aastat!' },
+        { id: 'bingo-2027',   label: '🇪🇪🇦🇹 Võtsin 2027 vastu 2 korda!' },
         { id: 'bingo-wheel',  label: '🎡 Pilt vaateratta või Stephansdomiga' },
         { id: 'bingo-tram2',  label: '🚋 Sõitsin Tramm 2-ga koju' }
       ];
@@ -3098,28 +3108,51 @@
       });
 
       // =========================================================================
-      // 10. COUNTDOWN TO 2027, LIVE VIENNA WEATHER, FAVORITES, BINGO & FIREWORKS
+      // 10. DUAL COUNTDOWN (EE + AT), LIVE VIENNA WEATHER, FAVORITES, BINGO & FIREWORKS
       // =========================================================================
-      const TARGET_2027_MS = Date.parse('2027-01-01T00:00:00+01:00');
-      let midnightTriggered = false;
+      const TARGET_EE_MS = Date.parse('2027-01-01T00:00:00+02:00'); // 23:00 Vienna time
+      const TARGET_AT_MS = Date.parse('2027-01-01T00:00:00+01:00'); // 00:00 Vienna time
+      let eeMidnightTriggered = false;
+      let atMidnightTriggered = false;
 
-      function updateCountdown() {
-        const el = document.getElementById('countdown-text');
-        if (!el) return;
-        const diff = TARGET_2027_MS - Date.now();
-        if (diff <= 0) {
-          el.textContent = 'PROSIT 2027! 🥂';
-          if (!midnightTriggered && diff > -15000) {
-            midnightTriggered = true;
-            launchFireworks(true);
-          }
-          return;
-        }
-        const totalSec = Math.floor(diff / 1000);
+      function formatCountdown(diffMs) {
+        const totalSec = Math.floor(diffMs / 1000);
         const h = Math.floor(totalSec / 3600);
         const m = Math.floor((totalSec % 3600) / 60);
         const s = totalSec % 60;
-        el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateCountdown() {
+        const nowMs = Date.now();
+
+        const eeEl = document.getElementById('countdown-ee-text');
+        if (eeEl) {
+          const diffEE = TARGET_EE_MS - nowMs;
+          if (diffEE <= 0) {
+            eeEl.textContent = 'HEAD UUT 2027! 🥂';
+            if (!eeMidnightTriggered && diffEE > -15000) {
+              eeMidnightTriggered = true;
+              launchFireworks(true, '🇪🇪 Head uut aastat 2027! 🥂');
+            }
+          } else {
+            eeEl.textContent = formatCountdown(diffEE);
+          }
+        }
+
+        const atEl = document.getElementById('countdown-text');
+        if (atEl) {
+          const diffAT = TARGET_AT_MS - nowMs;
+          if (diffAT <= 0) {
+            atEl.textContent = 'PROSIT 2027! 🥂';
+            if (!atMidnightTriggered && diffAT > -15000) {
+              atMidnightTriggered = true;
+              launchFireworks(true, '🇦🇹 Prosit Neujahr 2027! 🎆');
+            }
+          } else {
+            atEl.textContent = formatCountdown(diffAT);
+          }
+        }
       }
       updateCountdown();
       setInterval(updateCountdown, 1000);
@@ -3345,9 +3378,9 @@
         }
       }
 
-      function launchFireworks(showPrositBanner = true) {
+      function launchFireworks(showPrositBanner = true, bannerText = '🥂 Prosit Neujahr 2027! 🎆') {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          if (showPrositBanner) showToast('🥂 Prosit Neujahr 2027! 🎆');
+          if (showPrositBanner) showToast(bannerText);
           return;
         }
         resizeFw();
@@ -3358,6 +3391,7 @@
         if (!fwRaf) fwRaf = requestAnimationFrame(fwLoop);
         if (showPrositBanner) {
           const b = document.getElementById('prosit-banner');
+          b.textContent = bannerText;
           b.classList.add('show');
           clearTimeout(launchFireworks._bt);
           launchFireworks._bt = setTimeout(() => b.classList.remove('show'), 3600);
@@ -3370,6 +3404,7 @@
 
       document.getElementById('btn-plan-modal').addEventListener('click', () => { renderPlanFavorites(); planDialog.showModal(); });
       document.getElementById('btn-weather-pill').addEventListener('click', () => { renderPlanFavorites(); planDialog.showModal(); });
+      document.getElementById('btn-countdown-ee').addEventListener('click', () => launchFireworks(true, '🇪🇪 Head uut aastat 2027! 🥂'));
       document.getElementById('btn-countdown-pill').addEventListener('click', playMidnightCombo);
       document.getElementById('btn-midnight-combo').addEventListener('click', () => { planDialog.close(); playMidnightCombo(); });
       document.getElementById('btn-bingo-modal').addEventListener('click', () => { renderBingo(); bingoDialog.showModal(); });
