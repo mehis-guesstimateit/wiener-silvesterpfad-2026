@@ -1119,6 +1119,126 @@
       transition: opacity 0.2s ease;
     }
     .toast.show { opacity: 1; }
+
+    /* Virtual Fireworks Overlay (non-blocking) */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 9500;
+    }
+
+    .prosit-banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      background: linear-gradient(135deg, #6d2870 0%, #c026d3 55%, #f59e0b 100%);
+      color: #ffffff;
+      border: 2px solid #fde047;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 9600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+    .prosit-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Countdown & Weather pills */
+    .pill-countdown {
+      background: linear-gradient(135deg, #5d255f, #a21caf);
+      color: #fef08a;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .pill-weather {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Bingo & Evening Plan styles inside dialogs */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #c026d3, #f59e0b, #4ade80);
+      transition: width 0.25s ease;
+    }
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .bingo-tile {
+      appearance: none;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .bingo-tile:active { transform: scale(0.98); }
+    .bingo-tile.is-done {
+      background: var(--ok-bg);
+      border-color: var(--ok-text);
+      color: var(--text);
+    }
+    .plan-step {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+    .plan-step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .star-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      padding: 2px 4px;
+      color: var(--muted);
+    }
+    .star-btn.is-fav { color: #f59e0b; }
   </style>
 </head>
 <body>
@@ -1127,26 +1247,36 @@
     <header class="card site-header">
       <div>
         <div class="badges-row">
-          <span class="pill pill-brand">31.12.2026 · 14:00–02:00</span>
-          <span class="pill pill-muted mobile-hide">Tasuta sissepääs</span>
+          <button id="btn-countdown-pill" type="button" class="pill pill-countdown" title="Kliki kesköö komboks (Pummerin + Valss + Ilutulestik)">
+            ⏳ 2027-ni: <span id="countdown-text">--:--:--</span>
+          </button>
+          <button id="btn-weather-pill" type="button" class="pill pill-weather" title="Vaata Viini ööilma prognoosi">
+            <span id="weather-pill-text">🌡️ Viin ...</span>
+          </button>
           <span class="pill pill-warn">⚠ U Stephansplatz kinni ~21:00</span>
         </div>
         <h1>Wiener Silvesterpfad 2026 — Ajakava &amp; kaart</h1>
         <p class="subtitle mobile-hide-block">
-          Kõik 8 programmiasukohta täpse ametliku ajakava, iseloomulike animatsioonide, metroojaamade ja Google Mapsi linkidega.
+          8 lava täpsed ajakavad, animatsioonid, Doonau valss, Pummerini kell, ööilm, tempelpass ja Google Mapsi lingid.
         </p>
       </div>
 
       <div class="header-actions">
         <a id="btn-home-transit" href="https://www.google.com/maps/dir/?api=1&amp;destination=Forsthausgasse+11,+1200+Wien,+Austria&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          🏠 Koju (Forsthausgasse 11)
+          🏠 Koju
         </a>
+        <button id="btn-plan-modal" type="button" class="btn" title="Õhtu minikava, ilm ja lemmikud">
+          📋 Kava <span id="fav-badge" class="count-badge">0</span>
+        </button>
+        <button id="btn-bingo-modal" type="button" class="btn" title="Silvesterpfadi tempelpass ja bingo">
+          🏆 Pass <span id="bingo-badge" class="count-badge">0</span>
+        </button>
+        <button id="btn-fireworks" type="button" class="btn" title="Lase virtuaalne ilutulestik!">
+          🎆
+        </button>
         <button id="btn-quick-waltz" type="button" class="btn" title="Mängi Doonau valssi">
           🎻 Valss
         </button>
-        <a id="btn-default-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn">
-          📍 Vanalinna rada
-        </a>
         <button id="btn-route-modal" type="button" class="btn">
           Teekond <span id="route-badge" class="count-badge">7</span>
         </button>
@@ -1238,6 +1368,7 @@
           <div class="map-quick-btns">
             <button id="btn-view-inner" type="button" class="btn btn-sm">Vanalinn (1–7)</button>
             <button id="btn-view-prater" type="button" class="btn btn-sm">Prater (8)</button>
+            <button id="btn-view-dinner" type="button" class="btn btn-sm">🍽 Õhtusöök</button>
             <button id="btn-view-home" type="button" class="btn btn-sm">🏠 Majutus</button>
             <button id="btn-view-all" type="button" class="btn btn-sm">Kogu kaart</button>
             <button id="btn-locate" type="button" class="btn btn-sm">🎯 Kus ma olen?</button>
@@ -1335,6 +1466,112 @@
     </div>
   </dialog>
 
+  <!-- Evening Plan, Favorites & Weather Dialog -->
+  <dialog id="plan-dialog" closedby="any">
+    <div class="dialog-head">
+      <div>
+        <h2>📋 Õhtu kava, ilm &amp; lemmikud</h2>
+        <p>31. detsember 2026 · Viin</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-sm" aria-label="Sulge aken">Sulge ✕</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <!-- Live Weather Box -->
+      <div id="weather-detail-box" class="plan-step">
+        <div class="plan-step-head">
+          <span>🌡️ Viini reaalajas ilm &amp; südaöö prognoos</span>
+          <span id="weather-detail-temp" class="pill pill-muted">Laadin...</span>
+        </div>
+        <div id="weather-detail-body" style="color:var(--muted)">Pärin Open-Meteo Viini ilmaandmeid...</div>
+      </div>
+
+      <!-- Midnight Combo CTA -->
+      <div class="plan-step" style="border-color:var(--brand-bright)">
+        <div class="plan-step-head">
+          <span>🥂 Kesköö tähistamine (00:00)</span>
+          <button id="btn-midnight-combo" type="button" class="btn btn-sm btn-primary">🔔→🎻 Kesköö kombo!</button>
+        </div>
+        <div style="color:var(--muted)">Mängib esmalt Pummerini kella, siis sujuvalt Doonau valsi ja laseb ekraanil ilutulestiku!</div>
+      </div>
+
+      <!-- Personal Evening Timeline -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted)">Õhtu soovituslik ajakava:</div>
+
+        <div class="plan-step">
+          <div class="plan-step-head">
+            <span>🍽 19:30 – 21:30 · Stöckl im Park</span>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=St%C3%B6ckl+im+Park,+Prinz-Eugen-Stra%C3%9Fe+25,+1030+Wien" target="_blank" rel="noopener noreferrer" class="link-gmaps">Google Maps ↗</a>
+          </div>
+          <div style="color:var(--muted)">Prinz-Eugen-Straße 25 (Belvedere kõrval, broneering 4-le).</div>
+          <div>
+            <a href="https://www.google.com/maps/dir/?api=1&amp;origin=48.19247,16.37907&amp;destination=48.2054,16.3715&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
+              🚋 21:30 Tramm D → Silvesterpfad (~7 min)
+            </a>
+          </div>
+        </div>
+
+        <div class="plan-step">
+          <div class="plan-step-head">
+            <span>🎆 21:45 – 00:30+ · Wiener Silvesterpfad</span>
+            <a id="btn-plan-trail-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="link-gmaps">Vanalinna rada ↗</a>
+          </div>
+          <div style="color:var(--muted)">Kärntner Straße (6) → Neuer Markt (7) → Stephansplatz (5, Pummerin 00:00) → Graben (4, valss) → Am Hof (3) → Rathausplatz (1, algab 22:00).</div>
+        </div>
+
+        <div class="plan-step">
+          <div class="plan-step-head">
+            <span>🌙 Pärast keskööd · Koju Forsthausgasse 11</span>
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Forsthausgasse+11,+1200+Wien,+Austria&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="link-gmaps">Reaalajas juhised ↗</a>
+          </div>
+          <div style="color:var(--muted)"><strong>Tramm 2</strong> (Schwedenplatz / Stubentor / Oper → Friedrich-Engels-Platz, öö läbi!) või <strong>Tramm 31</strong> (Schottenring → Friedrich-Engels-Platz) + 6 min jalgsi.</div>
+        </div>
+      </div>
+
+      <!-- Starred Favorites -->
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted)">★ Sinu märgitud lemmiklavad (salvestub telefoni):</div>
+        <div id="favorites-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Silvesterpfad Passport & Bingo Dialog -->
+  <dialog id="bingo-dialog" closedby="any">
+    <div class="dialog-head">
+      <div>
+        <h2>🏆 Silvesterpfadi tempelpass &amp; bingo</h2>
+        <p>Märgi külastatud lavad ja kogu aastavahetuse saavutusi (salvestub seadmesse)</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-sm" aria-label="Sulge aken">Sulge ✕</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700">
+          <span id="bingo-progress-label">0 / 16 templit kogutud</span>
+          <button id="btn-bingo-reset" type="button" class="btn btn-sm">Lähtesta</button>
+        </div>
+        <div class="progress-track"><div id="bingo-progress-fill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">8 ametlikku lava (kliki, kui kohal käidud!):</div>
+        <div id="bingo-stages-grid" class="bingo-grid"></div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Viini aastavahetuse bingo:</div>
+        <div id="bingo-fun-grid" class="bingo-grid"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+  <div id="prosit-banner" class="prosit-banner" role="status" aria-live="polite">🥂 Prosit Neujahr 2027! 🎆</div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script
@@ -1997,6 +2234,18 @@
           tips: 'U1/U2/S-Bahn Praterstern (3 min jalutada). Alates 18:00 on sissepääsul turvakontroll (ilma klaaspudelite ja pürotehnikata).'
         },
 
+        // --- PERSONAL EVENING STOPS (DINNER & HOME) ---
+        {
+          id: 'dinner-stoeckl', type: 'food', area: 'dinner', isDinner: true,
+          name: '🍽 Õhtusöök: Stöckl im Park',
+          lat: 48.19247, lng: 16.37907,
+          address: 'Prinz-Eugen-Straße 25, 1030 Wien', gmapsQuery: 'Stöckl im Park, Prinz-Eugen-Straße 25, 1030 Wien',
+          subtitle: 'Broneering 31.12 kl 19:30–21:30 (4 külalist) · Belvedere kõrval',
+          badge: '19:30–21:30',
+          time: '19:30 – 21:30',
+          tips: 'Pärast õhtusööki on 80 m kaugusel Schloss Belvedere peatus: Tramm D viib ~7 minutiga otse Kärntner Ring / Oper peatusesse (Silvesterpfad 6 & 7)!'
+        },
+
         // --- HOME BASE: FORSTHAUSGASSE 11, 1200 WIEN ---
         {
           id: 'home-forsthaus', type: 'transit', area: 'home', isHome: true,
@@ -2120,8 +2369,34 @@
       }
 
       // =========================================================================
-      // 4. STATE & THEME
+      // 4. STATE, STORAGE (FAVORITES & BINGO) & THEME
       // =========================================================================
+      const STORAGE_KEY = 'silvesterpfad_2026_mehis_v1';
+      function loadSaved() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+        catch { return {}; }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            favorites: Array.from(state.favorites),
+            stamps: Array.from(state.stamps)
+          }));
+        } catch {}
+      }
+
+      const BINGO_FUN = [
+        { id: 'bingo-dinner', label: '🍽 Õhtusöök Stöckl im Parkis' },
+        { id: 'bingo-punsch', label: '☕ Jõin kuuma Punsch’i / hõõgveini' },
+        { id: 'bingo-waltz',  label: '💃 Tantsisin Grabenil valssi' },
+        { id: 'bingo-bell',   label: '🔔 Kuulsin kesköist Pummerini' },
+        { id: 'bingo-pig',    label: '🐷 Leidsin õnnetooja (Glücksschwein)' },
+        { id: 'bingo-2027',   label: '🥂 Tervitasin 2027. aastat!' },
+        { id: 'bingo-wheel',  label: '🎡 Pilt vaateratta või Stephansdomiga' },
+        { id: 'bingo-tram2',  label: '🚋 Sõitsin Tramm 2-ga koju' }
+      ];
+
+      const saved = loadSaved();
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const state = {
         theme: prefersDark ? 'dark' : 'light',
@@ -2132,7 +2407,9 @@
         search: '',
         timeOffset: 480, // 22:00 default (all 8 stages running!)
         selectedId: 'stage-5',
-        routeIds: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7']
+        routeIds: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7'],
+        favorites: new Set(saved.favorites || []),
+        stamps: new Set(saved.stamps || [])
       };
 
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
@@ -2219,6 +2496,9 @@
               ${activeNow ? '<span class="sp-stage-live-dot" aria-hidden="true"></span>' : ''}
               ${stageAnimSvg(poi.id, 'pin')}
             </div>`;
+        } else if (poi.isDinner) {
+          size = [32, 32];
+          html = `<div class="sp-marker${sel}" style="width:32px;height:32px;border-radius:999px;background:#f59e0b;color:#1f1300;border:2.5px solid #fff;font-size:15px">🍽</div>`;
         } else if (poi.type === 'food') {
           size = [24, 24];
           html = `<div class="sp-marker sp-food${sel}">${FORK_SVG}</div>`;
@@ -2391,6 +2671,10 @@
                 🚶 Jaluta siia
               </a>
               ${!poi.isHome ? `<a href="https://www.google.com/maps/dir/?api=1&origin=${poi.lat},${poi.lng}&destination=48.24565,16.37237&travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn">🌙 Siit koju (ühistransport)</a>` : ''}
+              ${poi.type === 'stage' ? `<div style="display:flex;gap:6px">
+                <button id="btn-detail-fav" type="button" class="btn btn-sm" style="flex:1">${state.favorites.has(poi.id) ? '★ Lemmik' : '☆ Lemmik'}</button>
+                <button id="btn-detail-stamp" type="button" class="btn btn-sm" style="flex:1">${state.stamps.has(poi.id) ? '🏆 Käidud!' : '○ Käidud?'}</button>
+              </div>` : ''}
               <button id="btn-detail-route" type="button" class="btn">
                 ${inRoute ? '✓ Teekonnas (eemalda)' : '+ Lisa teekonda'}
               </button>
@@ -2402,6 +2686,10 @@
         document.getElementById('btn-detail-route').addEventListener('click', () => toggleRouteStop(poi.id));
         const stageAudioBtn = document.getElementById('btn-stage-audio');
         if (stageAudioBtn) stageAudioBtn.addEventListener('click', () => toggleStageAudio(poi.id));
+        const favBtn = document.getElementById('btn-detail-fav');
+        if (favBtn) favBtn.addEventListener('click', () => toggleFavorite(poi.id));
+        const stampBtn = document.getElementById('btn-detail-stamp');
+        if (stampBtn) stampBtn.addEventListener('click', () => toggleStamp(poi.id));
       }
 
       // =========================================================================
@@ -2439,7 +2727,10 @@
           let badgeHtml = '';
           if (poi.type === 'stage') {
             badgeHtml = `<div class="sidebar-anim-badge"><span class="sidebar-anim-num">${poi.num}</span>${stageAnimSvg(poi.id, 'pin')}</div>`;
-          } else if (poi.type === 'food') {
+          } else if (poi.isDinner) {
+          size = [32, 32];
+          html = `<div class="sp-marker${sel}" style="width:32px;height:32px;border-radius:999px;background:#f59e0b;color:#1f1300;border:2.5px solid #fff;font-size:15px">🍽</div>`;
+        } else if (poi.type === 'food') {
             badgeHtml = `<div class="sp-marker sp-food" style="width:26px;height:26px;flex-shrink:0;box-shadow:none">${FORK_SVG}</div>`;
           } else if (poi.isHome) {
           size = [32, 32];
@@ -2469,7 +2760,7 @@
             <div class="poi-item-body">
               <button type="button" class="poi-item-trigger">
                 <div class="poi-item-head">
-                  <span class="poi-item-title">${poi.name}</span>
+                  <span class="poi-item-title">${state.favorites.has(poi.id) ? '★ ' : ''}${poi.name}${state.stamps.has(poi.id) ? ' 🏆' : ''}</span>
                   ${poi.badge ? `<span class="poi-mini-badge">${poi.badge}</span>` : (poi.lines ? `<span>${lineBadgesHtml(poi.lines)}</span>` : '')}
                 </div>
                 <p class="poi-item-sub">${poi.subtitle || poi.address}</p>
@@ -2527,7 +2818,8 @@
         document.getElementById('route-badge').textContent = String(state.routeIds.length);
         const defaultStages = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7']
           .map((id) => POIS.find((p) => p.id === id));
-        document.getElementById('btn-default-gmaps').href = gmapsMultiStopUrl(defaultStages);
+        const planTrailBtn = document.getElementById('btn-plan-trail-gmaps');
+        if (planTrailBtn) planTrailBtn.href = gmapsMultiStopUrl(defaultStages);
 
         const stops = state.routeIds.map((id) => POIS.find((p) => p.id === id)).filter(Boolean);
         const container = document.getElementById('route-stops');
@@ -2697,12 +2989,16 @@
       document.getElementById('btn-view-prater').addEventListener('click', () => {
         map.flyTo([48.2158, 16.3982], 15, { duration: 0.5 });
       });
+      document.getElementById('btn-view-dinner').addEventListener('click', () => {
+        if (!state.layers.food) { state.layers.food = true; syncLayerChips(); }
+        selectPoi('dinner-stoeckl', true);
+      });
       document.getElementById('btn-view-home').addEventListener('click', () => {
         if (!state.layers.transit) { state.layers.transit = true; syncLayerChips(); }
         selectPoi('home-forsthaus', true);
       });
       document.getElementById('btn-view-all').addEventListener('click', () => {
-        map.fitBounds([[48.2005, 16.3550], [48.2470, 16.4040]], { padding: [24, 24] });
+        map.fitBounds([[48.1910, 16.3550], [48.2470, 16.4040]], { padding: [24, 24] });
       });
 
       // Open filter details automatically on desktop (>=768px), collapsed on mobile
@@ -2801,7 +3097,298 @@
         });
       });
 
+      // =========================================================================
+      // 10. COUNTDOWN TO 2027, LIVE VIENNA WEATHER, FAVORITES, BINGO & FIREWORKS
+      // =========================================================================
+      const TARGET_2027_MS = Date.parse('2027-01-01T00:00:00+01:00');
+      let midnightTriggered = false;
+
+      function updateCountdown() {
+        const el = document.getElementById('countdown-text');
+        if (!el) return;
+        const diff = TARGET_2027_MS - Date.now();
+        if (diff <= 0) {
+          el.textContent = 'PROSIT 2027! 🥂';
+          if (!midnightTriggered && diff > -15000) {
+            midnightTriggered = true;
+            launchFireworks(true);
+          }
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // Midnight Combo: 3 Pummerin tolls -> Blue Danube Waltz + Fireworks!
+      function playMidnightCombo() {
+        stopStageAudio();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          playingStageId = 'stage-4';
+          syncAudioButtons();
+          const t0 = audioCtx.currentTime + 0.04;
+          const bellM = getMaster(audioCtx, t0, 0.6);
+          [0, 2.5, 5.0].forEach((s) => strikePummerin(audioCtx, bellM, t0 + s));
+          const waltzM = getMaster(audioCtx, t0 + 6.8, 0.45);
+          const waltzMs = playBlueDanube(audioCtx, waltzM, t0 + 6.8);
+          audioTimers.push(setTimeout(() => stopStageAudio(), 6800 + waltzMs));
+        }
+        launchFireworks(true);
+        showToast('🔔 Pummerin → 🎻 Doonau valss + 🎆');
+      }
+
+      // Live Vienna Weather via Open-Meteo (free, no API key)
+      function weatherEmoji(code) {
+        if (code === 0) return '🌙';
+        if (code <= 3) return '⛅';
+        if (code <= 48) return '🌫️';
+        if (code <= 67) return '🌧️';
+        if (code <= 77) return '❄️';
+        return '🌦️';
+      }
+
+      async function loadViennaWeather() {
+        try {
+          const url = 'https://api.open-meteo.com/v1/forecast?latitude=48.2082&longitude=16.3738&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability&timezone=Europe%2FVienna&forecast_days=2';
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const cur = data.current;
+          const temp = Math.round(cur.temperature_2m);
+          const feels = Math.round(cur.apparent_temperature);
+          const wind = Math.round(cur.wind_speed_10m);
+          const icon = weatherEmoji(cur.weather_code);
+
+          // Find 2027-01-01T00:00 or nearest midnight index
+          const times = data.hourly?.time || [];
+          let midIdx = times.findIndex((t) => t.endsWith('00:00') && t.startsWith('2027-01-01'));
+          if (midIdx < 0) midIdx = Math.min(23, times.length - 1);
+          const midTemp = midIdx >= 0 ? Math.round(data.hourly.temperature_2m[midIdx]) : temp;
+          const midFeels = midIdx >= 0 ? Math.round(data.hourly.apparent_temperature[midIdx]) : feels;
+          const midRain = midIdx >= 0 ? (data.hourly.precipitation_probability[midIdx] ?? 0) : 0;
+
+          document.getElementById('weather-pill-text').textContent = `${icon} Viin ${temp}°C (tundub ${feels}°C)`;
+          document.getElementById('weather-detail-temp').textContent = `${icon} ${temp}°C`;
+
+          const coatTip = midFeels <= 0
+            ? '🥶 Alla nulli — kindlasti soe jope, müts, sall ja kindad!'
+            : midFeels <= 5
+            ? '🧥 Jahe öö — talvejope, sall ja kindad kuluvad ära.'
+            : '🧣 Mõõdukalt jahe — kihiline riietus ja kerge sall.';
+
+          document.getElementById('weather-detail-body').innerHTML = `
+            <div><strong>Praegu:</strong> ${temp}°C (tajutav ${feels}°C, tuul ${wind} km/h)</div>
+            <div><strong>Keskööl (00:00):</strong> ~${midTemp}°C (tajutav ${midFeels}°C, sademete tõenäosus ${midRain}%)</div>
+            <div style="margin-top:4px;color:var(--text)">${coatTip}</div>
+          `;
+        } catch {
+          document.getElementById('weather-pill-text').textContent = '🌡️ Viini ilm';
+          document.getElementById('weather-detail-temp').textContent = 'Võrguühenduseta';
+          document.getElementById('weather-detail-body').textContent = 'Ilmaandmete laadimine ei õnnestunud — riietu soojalt talveõhtuks!';
+        }
+      }
+      loadViennaWeather();
+
+      // Favorites & Bingo Stamps
+      function toggleFavorite(id) {
+        if (state.favorites.has(id)) state.favorites.delete(id);
+        else state.favorites.add(id);
+        saveState();
+        renderPlanFavorites();
+        renderDetailPanel();
+        renderDirectory();
+      }
+
+      function toggleStamp(id) {
+        const adding = !state.stamps.has(id);
+        if (adding) {
+          state.stamps.add(id);
+          launchFireworks(false);
+          showToast('🏆 Tempel lisatud!');
+        } else {
+          state.stamps.delete(id);
+        }
+        saveState();
+        renderBingo();
+        renderDetailPanel();
+        renderDirectory();
+      }
+
+      function renderPlanFavorites() {
+        document.getElementById('fav-badge').textContent = String(state.favorites.size);
+        const box = document.getElementById('favorites-list');
+        if (!box) return;
+        const favPois = Array.from(state.favorites).map((id) => POIS.find((p) => p.id === id)).filter(Boolean);
+        if (!favPois.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted)">Ühtegi lemmiklavat pole veel märgitud — vajuta mis tahes lava juures „☆ Lemmik“.</div>';
+          return;
+        }
+        box.innerHTML = '';
+        favPois.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'route-row';
+          row.innerHTML = `
+            <button type="button" class="poi-item-trigger" style="flex:1">
+              <strong>★ ${p.num ? `${p.num}. ` : ''}${p.name}</strong>
+              <span style="color:var(--muted);margin-left:6px">${p.time}</span>
+            </button>
+            <button type="button" class="btn btn-sm fav-rem" aria-label="Eemalda lemmikutest">✕</button>
+          `;
+          row.querySelector('.poi-item-trigger').addEventListener('click', () => {
+            document.getElementById('plan-dialog').close();
+            selectPoi(p.id, true);
+          });
+          row.querySelector('.fav-rem').addEventListener('click', () => toggleFavorite(p.id));
+          box.appendChild(row);
+        });
+      }
+
+      function renderBingo() {
+        const stages = POIS.filter((p) => p.type === 'stage');
+        const total = stages.length + BINGO_FUN.length;
+        const doneCount = state.stamps.size;
+        document.getElementById('bingo-badge').textContent = String(doneCount);
+        document.getElementById('bingo-progress-label').textContent = `${doneCount} / ${total} templit kogutud`;
+        document.getElementById('bingo-progress-fill').style.width = `${Math.round((doneCount / total) * 100)}%`;
+
+        const sGrid = document.getElementById('bingo-stages-grid');
+        sGrid.innerHTML = '';
+        stages.forEach((p) => {
+          const done = state.stamps.has(p.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `bingo-tile${done ? ' is-done' : ''}`;
+          btn.innerHTML = `<span>${done ? '✅' : '⬜'}</span><span>${p.num}. ${p.name.replace(' — Wintermarkt am Riesenradplatz', '')}</span>`;
+          btn.addEventListener('click', () => toggleStamp(p.id));
+          sGrid.appendChild(btn);
+        });
+
+        const fGrid = document.getElementById('bingo-fun-grid');
+        fGrid.innerHTML = '';
+        BINGO_FUN.forEach((item) => {
+          const done = state.stamps.has(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `bingo-tile${done ? ' is-done' : ''}`;
+          btn.innerHTML = `<span>${done ? '✅' : '⬜'}</span><span>${item.label}</span>`;
+          btn.addEventListener('click', () => toggleStamp(item.id));
+          fGrid.appendChild(btn);
+        });
+      }
+
+      // Virtual Canvas Fireworks
+      const fwCanvas = document.getElementById('fireworks-canvas');
+      const fwCtx = fwCanvas.getContext('2d');
+      let fwParticles = [];
+      let fwRaf = null;
+      let fwRunningUntil = 0;
+
+      function resizeFw() {
+        fwCanvas.width = window.innerWidth;
+        fwCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeFw);
+      resizeFw();
+
+      function spawnBurst(x, y) {
+        const colors = ['#fde047', '#f0abfc', '#38bdf8', '#fb923c', '#4ade80', '#ffffff', '#f43f5e'];
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const spd = 1.8 + Math.random() * 4.4;
+          fwParticles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.7,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.012,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: 2 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function fwLoop() {
+        fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+        const now = performance.now();
+        if (now < fwRunningUntil && Math.random() < 0.09) {
+          spawnBurst(
+            fwCanvas.width * (0.15 + Math.random() * 0.7),
+            fwCanvas.height * (0.14 + Math.random() * 0.42)
+          );
+        }
+        fwParticles = fwParticles.filter((p) => p.alpha > 0.02);
+        fwParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.055;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+          fwCtx.globalAlpha = Math.max(0, p.alpha);
+          fwCtx.fillStyle = p.color;
+          fwCtx.beginPath();
+          fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fwCtx.fill();
+        });
+        fwCtx.globalAlpha = 1;
+        if (now < fwRunningUntil || fwParticles.length > 0) {
+          fwRaf = requestAnimationFrame(fwLoop);
+        } else {
+          fwRaf = null;
+        }
+      }
+
+      function launchFireworks(showPrositBanner = true) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (showPrositBanner) showToast('🥂 Prosit Neujahr 2027! 🎆');
+          return;
+        }
+        resizeFw();
+        const duration = showPrositBanner ? 4800 : 1200;
+        fwRunningUntil = Math.max(fwRunningUntil, performance.now() + duration);
+        spawnBurst(fwCanvas.width * 0.32, fwCanvas.height * 0.28);
+        spawnBurst(fwCanvas.width * 0.68, fwCanvas.height * 0.24);
+        if (!fwRaf) fwRaf = requestAnimationFrame(fwLoop);
+        if (showPrositBanner) {
+          const b = document.getElementById('prosit-banner');
+          b.classList.add('show');
+          clearTimeout(launchFireworks._bt);
+          launchFireworks._bt = setTimeout(() => b.classList.remove('show'), 3600);
+        }
+      }
+
+      // Wire new dialogs & buttons
+      const planDialog = document.getElementById('plan-dialog');
+      const bingoDialog = document.getElementById('bingo-dialog');
+
+      document.getElementById('btn-plan-modal').addEventListener('click', () => { renderPlanFavorites(); planDialog.showModal(); });
+      document.getElementById('btn-weather-pill').addEventListener('click', () => { renderPlanFavorites(); planDialog.showModal(); });
+      document.getElementById('btn-countdown-pill').addEventListener('click', playMidnightCombo);
+      document.getElementById('btn-midnight-combo').addEventListener('click', () => { planDialog.close(); playMidnightCombo(); });
+      document.getElementById('btn-bingo-modal').addEventListener('click', () => { renderBingo(); bingoDialog.showModal(); });
+      document.getElementById('btn-bingo-reset').addEventListener('click', () => {
+        state.stamps.clear();
+        saveState();
+        renderBingo();
+        renderDetailPanel();
+        renderDirectory();
+      });
+      document.getElementById('btn-fireworks').addEventListener('click', () => launchFireworks(true));
+
+      [planDialog, bingoDialog].forEach((d) => {
+        d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      });
+
       // Initial render
+      renderPlanFavorites();
+      renderBingo();
       updateTimeUI();
       updateRouteUI();
     })();
