@@ -704,6 +704,34 @@
       text-align: center;
     }
 
+    .bell-btn {
+      margin-top: 6px;
+      appearance: none;
+      border: 1px solid rgba(253, 224, 71, 0.7);
+      background: rgba(253, 224, 71, 0.18);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .bell-btn:hover { background: rgba(253, 224, 71, 0.3); }
+    .bell-btn:active { transform: scale(0.96); }
+    .stage-anim-card.is-ringing {
+      box-shadow: 0 0 0 2px #fde047, 0 0 24px rgba(253, 224, 71, 0.45);
+    }
+    .stage-anim-card.is-ringing .anim-bell {
+      animation-duration: 0.9s;
+    }
+    @media (max-width: 767px) {
+      .bell-btn { margin-top: 0; margin-left: auto; }
+    }
+
     .detail-main { flex: 1; min-width: 0; }
     .detail-main h2 { margin: 6px 0 3px; font-size: 18px; line-height: 1.25; }
     .detail-sub { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
@@ -1434,6 +1462,125 @@
       }
 
       // =========================================================================
+      // 1b. PUMMERIN BRONZE CATHEDRAL BELL SYNTHESIZER (Web Audio API, C2/C3)
+      // =========================================================================
+      let bellCtx = null;
+      let bellTimers = [];
+      let bellActiveNodes = [];
+      let bellRinging = false;
+
+      function stopPummerin() {
+        bellTimers.forEach((t) => clearTimeout(t));
+        bellTimers = [];
+        const now = bellCtx ? bellCtx.currentTime : 0;
+        bellActiveNodes.forEach((g) => {
+          try {
+            g.gain.cancelScheduledValues(now);
+            g.gain.setTargetAtTime(0.0001, now, 0.08);
+          } catch {}
+        });
+        bellActiveNodes = [];
+        bellRinging = false;
+        const card = document.querySelector('.stage-anim-card');
+        if (card) card.classList.remove('is-ringing');
+        const btn = document.getElementById('btn-ring-pummerin');
+        if (btn) btn.textContent = '🔔 Helista kella';
+      }
+
+      function strikePummerin(ctx, startTime) {
+        // Real Stephansdom Pummerin strike pitch ~C3 (130.81 Hz) + deep C2 hum (65.41 Hz)
+        // European minor-third bronze bell harmonic series
+        const partials = [
+          { freq: 65.41,  amp: 0.34, decay: 6.2 }, // Hum (C2)
+          { freq: 130.81, amp: 0.42, decay: 4.8 }, // Prime / Strike (C3)
+          { freq: 155.56, amp: 0.24, decay: 3.9 }, // Minor third (Eb3)
+          { freq: 196.00, amp: 0.16, decay: 3.1 }, // Fifth (G3)
+          { freq: 261.63, amp: 0.22, decay: 2.5 }, // Nominal / Octave (C4)
+          { freq: 311.13, amp: 0.09, decay: 1.8 }, // Upper third (Eb4)
+          { freq: 392.00, amp: 0.08, decay: 1.4 }, // Twelfth (G4)
+          { freq: 523.25, amp: 0.06, decay: 0.9 }  // Double octave shimmer (C5)
+        ];
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.62, startTime);
+        master.connect(ctx.destination);
+        bellActiveNodes.push(master);
+
+        partials.forEach((p, idx) => {
+          const osc = ctx.createOscillator();
+          const osc2 = ctx.createOscillator(); // Subtle detune for warm bronze beating
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc2.type = 'sine';
+          osc.frequency.setValueAtTime(p.freq, startTime);
+          osc2.frequency.setValueAtTime(p.freq * (idx % 2 === 0 ? 1.0022 : 0.9978), startTime);
+
+          g.gain.setValueAtTime(0.0001, startTime);
+          g.gain.linearRampToValueAtTime(p.amp, startTime + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0004, startTime + p.decay);
+
+          osc.connect(g);
+          osc2.connect(g);
+          g.connect(master);
+
+          osc.start(startTime);
+          osc2.start(startTime);
+          osc.stop(startTime + p.decay + 0.1);
+          osc2.stop(startTime + p.decay + 0.1);
+        });
+
+        // Short bronze clapper strike transient
+        const noiseLen = Math.floor(ctx.sampleRate * 0.06);
+        const buf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(780, startTime);
+        bp.Q.setValueAtTime(2.2, startTime);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.28, startTime);
+        ng.gain.exponentialRampToValueAtTime(0.001, startTime + 0.06);
+        src.connect(bp);
+        bp.connect(ng);
+        ng.connect(master);
+        src.start(startTime);
+      }
+
+      function togglePummerin() {
+        if (bellRinging) {
+          stopPummerin();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast('Brauser ei toeta heli sünteesi.');
+          return;
+        }
+        if (!bellCtx) bellCtx = new AudioCtx();
+        if (bellCtx.state === 'suspended') bellCtx.resume();
+
+        bellRinging = true;
+        const card = document.querySelector('.stage-anim-card');
+        if (card) card.classList.add('is-ringing');
+        const btn = document.getElementById('btn-ring-pummerin');
+        if (btn) btn.textContent = '🔇 Vaigista';
+
+        // 3 majestic cathedral tolls spaced 2.7s apart
+        const now = bellCtx.currentTime + 0.03;
+        [0, 2.7, 5.4].forEach((offsetSec) => strikePummerin(bellCtx, now + offsetSec));
+
+        const endTimer = setTimeout(() => {
+          stopPummerin();
+        }, 11500);
+        bellTimers.push(endTimer);
+      }
+
+      // =========================================================================
       // 2. DATA: Official 2026 Schedules (minutes offset from 14:00 -> 0..720)
       //    e.g. 14:00 = 0, 18:00 = 240, 22:00 = 480, 00:00 = 600, 02:00 = 720
       // =========================================================================
@@ -1901,10 +2048,15 @@
           }
         }
 
+        const bellBtnHtml = poi.id === 'stage-5'
+          ? `<button id="btn-ring-pummerin" type="button" class="bell-btn">${bellRinging ? '🔇 Vaigista' : '🔔 Helista kella'}</button>`
+          : '';
+
         const animCardHtml = poi.type === 'stage'
-          ? `<div class="stage-anim-card">
+          ? `<div class="stage-anim-card${poi.id === 'stage-5' && bellRinging ? ' is-ringing' : ''}">
                ${stageAnimSvg(poi.id, 'hero')}
                <div class="stage-anim-caption">${poi.animLabel}</div>
+               ${bellBtnHtml}
              </div>`
           : '';
 
@@ -1972,6 +2124,8 @@
         `;
 
         document.getElementById('btn-detail-route').addEventListener('click', () => toggleRouteStop(poi.id));
+        const bellBtn = document.getElementById('btn-ring-pummerin');
+        if (bellBtn) bellBtn.addEventListener('click', togglePummerin);
       }
 
       // =========================================================================
