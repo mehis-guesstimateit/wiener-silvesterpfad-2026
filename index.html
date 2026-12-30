@@ -106,12 +106,16 @@
       box-shadow: var(--shadow);
     }
 
-    /* Header */
+    /* Header — compact on phones so map appears above the fold */
     .site-header {
-      padding: 14px 16px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .site-header { padding: 14px 16px; gap: 10px; }
     }
 
     @media (min-width: 1024px) {
@@ -120,6 +124,40 @@
         align-items: center;
         justify-content: space-between;
       }
+    }
+
+    .mobile-hide { display: none; }
+    @media (min-width: 768px) { .mobile-hide { display: inline-flex; } }
+    .mobile-hide-block { display: none; }
+    @media (min-width: 768px) { .mobile-hide-block { display: block; } }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .header-actions::-webkit-scrollbar { display: none; }
+
+    /* Mobile collapsible filters */
+    .controls-details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      user-select: none;
+    }
+    .controls-details summary::-webkit-details-marker { display: none; }
+    @media (min-width: 768px) {
+      .controls-details summary { display: none; }
     }
 
     .badges-row {
@@ -264,8 +302,36 @@
 
     .time-quick-btns {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       gap: 5px;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .time-quick-btns::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 767px) {
+      .btn { min-height: 36px; }
+      .btn-sm { min-height: 34px; }
+      .timeline-bar { padding: 8px 12px; gap: 6px; }
+      .map-toolbar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .map-toolbar::-webkit-scrollbar { display: none; }
+      .map-quick-btns { flex-wrap: nowrap; flex-shrink: 0; }
+      #map { height: 50dvh; min-height: 330px; }
+      .stage-anim-card {
+        flex-direction: row;
+        height: 64px;
+        gap: 12px;
+        justify-content: flex-start;
+        padding: 8px 14px;
+      }
+      .stage-anim-card svg { width: 46px; height: 46px; }
+      .stage-anim-caption { margin-top: 0; font-size: 13px; }
+      .schedule-row { grid-template-columns: 92px minmax(0, 1fr) auto; font-size: 12px; }
     }
 
     /* Filter & Search Bar */
@@ -741,6 +807,8 @@
     .line-U2 { background: #8f4799; }
     .line-U3 { background: #ef7c00; }
     .line-U4 { background: #009540; }
+    .line-U6 { background: #9d6930; }
+    .line-31 { background: #b91c1c; }
     .line-S  { background: #0072bc; }
 
     /* Right Directory Sidebar */
@@ -1030,22 +1098,25 @@
     <header class="card site-header">
       <div>
         <div class="badges-row">
-          <span class="pill pill-brand">31. detsember 2026 · 14:00–02:00</span>
-          <span class="pill pill-muted">Tasuta sissepääs</span>
-          <span class="pill pill-warn">⚠ U-Bahn Stephansplatz suletakse u kl 21:00</span>
+          <span class="pill pill-brand">31.12.2026 · 14:00–02:00</span>
+          <span class="pill pill-muted mobile-hide">Tasuta sissepääs</span>
+          <span class="pill pill-warn">⚠ U Stephansplatz kinni ~21:00</span>
         </div>
         <h1>Wiener Silvesterpfad 2026 — Ajakava &amp; kaart</h1>
-        <p class="subtitle">
+        <p class="subtitle mobile-hide-block">
           Kõik 8 programmiasukohta täpse ametliku ajakava, iseloomulike animatsioonide, metroojaamade ja Google Mapsi linkidega.
         </p>
       </div>
 
       <div class="header-actions">
-        <a id="btn-default-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          📍 Vanalinna rada Google Mapsis
+        <a id="btn-home-transit" href="https://www.google.com/maps/dir/?api=1&amp;destination=Forsthausgasse+11,+1200+Wien,+Austria&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          🏠 Koju (Forsthausgasse 11)
+        </a>
+        <a id="btn-default-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn">
+          📍 Vanalinna rada
         </a>
         <button id="btn-route-modal" type="button" class="btn">
-          Minu teekond <span id="route-badge" class="count-badge">7</span>
+          Teekond <span id="route-badge" class="count-badge">7</span>
         </button>
         <button id="btn-share" type="button" class="btn" title="Jaga kaardi linki">
           🔗 Jaga
@@ -1084,39 +1155,47 @@
       </div>
     </section>
 
-    <!-- Layer Filter & Search Bar -->
-    <section aria-label="Kihid ja otsing" class="card controls-bar">
-      <div class="filter-strip" role="group" aria-label="Kaardi kihid">
-        <button type="button" class="layer-chip is-active" data-layer="stage" aria-pressed="true">
-          <span class="dot dot-sq" style="background:#c026d3" aria-hidden="true"></span>
-          <span>Lavad 1–8 (8)</span>
-        </button>
-        <button type="button" class="layer-chip is-active" data-layer="transit" aria-pressed="true">
-          <span class="dot dot-sq" style="background:#0284c7" aria-hidden="true"></span>
-          <span>U-/S-Bahn (12)</span>
-        </button>
-        <button type="button" class="layer-chip is-active" data-layer="access" aria-pressed="true">
-          <span class="dot" style="background:#a3e635" aria-hidden="true"></span>
-          <span>Sissepääsud (6)</span>
-        </button>
-        <button type="button" class="layer-chip is-active" data-layer="firstaid" aria-pressed="true">
-          <span class="dot" style="background:#ef4444" aria-hidden="true"></span>
-          <span>Esmaabi (5)</span>
-        </button>
-        <button type="button" class="layer-chip" data-layer="food" aria-pressed="false">
-          <span class="dot" style="background:#f59e0b" aria-hidden="true"></span>
-          <span>Söök (valikuline, 6)</span>
-        </button>
-      </div>
+    <!-- Layer Filter & Search Bar (collapsible on mobile so map sits in first viewport) -->
+    <section aria-label="Kihid ja otsing" class="card">
+      <details id="controls-details" class="controls-details">
+        <summary>
+          <span>🎛 Kihid &amp; otsing (Lavad, Metroo, Sissepääsud, Söök)</span>
+          <span style="font-size:11px;color:var(--muted)">Ava / sulge ▾</span>
+        </summary>
+        <div class="controls-bar">
+          <div class="filter-strip" role="group" aria-label="Kaardi kihid">
+            <button type="button" class="layer-chip is-active" data-layer="stage" aria-pressed="true">
+              <span class="dot dot-sq" style="background:#c026d3" aria-hidden="true"></span>
+              <span>Lavad 1–8 (8)</span>
+            </button>
+            <button type="button" class="layer-chip is-active" data-layer="transit" aria-pressed="true">
+              <span class="dot dot-sq" style="background:#0284c7" aria-hidden="true"></span>
+              <span>U-/S-Bahn (12)</span>
+            </button>
+            <button type="button" class="layer-chip is-active" data-layer="access" aria-pressed="true">
+              <span class="dot" style="background:#a3e635" aria-hidden="true"></span>
+              <span>Sissepääsud (6)</span>
+            </button>
+            <button type="button" class="layer-chip is-active" data-layer="firstaid" aria-pressed="true">
+              <span class="dot" style="background:#ef4444" aria-hidden="true"></span>
+              <span>Esmaabi (5)</span>
+            </button>
+            <button type="button" class="layer-chip" data-layer="food" aria-pressed="false">
+              <span class="dot" style="background:#f59e0b" aria-hidden="true"></span>
+              <span>Söök (valikuline, 6)</span>
+            </button>
+          </div>
 
-      <search class="search-box">
-        <label for="search-input" class="sr-only">Otsi lava, esinejat või metroojaama</label>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input id="search-input" type="search" placeholder="Otsi (nt Salsa, Valss, Pummerin, U3)..." />
-      </search>
+          <search class="search-box">
+            <label for="search-input" class="sr-only">Otsi lava, esinejat või metroojaama</label>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="search-input" type="search" placeholder="Otsi (nt Salsa, Valss, Pummerin, U3)..." />
+          </search>
+        </div>
+      </details>
     </section>
 
     <!-- Main Map + Sidebar -->
@@ -1127,6 +1206,7 @@
           <div class="map-quick-btns">
             <button id="btn-view-inner" type="button" class="btn btn-sm">Vanalinn (1–7)</button>
             <button id="btn-view-prater" type="button" class="btn btn-sm">Prater (8)</button>
+            <button id="btn-view-home" type="button" class="btn btn-sm">🏠 Majutus</button>
             <button id="btn-view-all" type="button" class="btn btn-sm">Kogu kaart</button>
             <button id="btn-locate" type="button" class="btn btn-sm">🎯 Kus ma olen?</button>
           </div>
@@ -1160,24 +1240,26 @@
       </aside>
     </main>
 
-    <!-- Practical Tips Footer -->
+    <!-- Practical Tips Footer (with Midnight Transit Home to Forsthausgasse 11) -->
     <footer class="card tips-footer">
       <div>
-        <h2>🚇 Metroo &amp; liikumine 31.12</h2>
+        <h2>🌙 Kojusõit pärast keskööd → Forsthausgasse 11</h2>
         <p>
-          <strong>U1 / U3 Stephansplatz</strong> suletakse rahvamassi tõttu u <strong>21:00</strong>. Kasuta selle asemel <strong>Schwedenplatz (U1/U4)</strong>, <strong>Karlsplatz (U1/U2/U4)</strong>, <strong>Herrengasse (U3)</strong> või <strong>Stubentor (U3)</strong>. Praterisse viib otse U1 (Schwedenplatz → Praterstern ~4 min).
+          <strong>1) Tramm 31 (kõige lihtsam, käib öö läbi!):</strong> jaluta <strong>Schottenringi (U2/U4)</strong> → <strong>Tramm 31</strong> otse <strong>Friedrich-Engels-Platzi</strong> (~12 min) + 6 min jalutamist.<br />
+          <strong>2) U4 + lühike jalutus:</strong> <strong>Schwedenplatz / Schottenring / Karlsplatz</strong> → <strong>U4 Heiligenstadt</strong> (öö läbi!) → 10 min jalgsi üle silla (või <strong>11A / N29</strong> peatusesse <em>Forsthausgasse</em>).<br />
+          <strong>3) Tramm 2 (öö läbi):</strong> <strong>Schwedenplatzist</strong> põhja poole <strong>Friedrich-Engels-Platzi</strong>. Praterist (8): <strong>S-Bahn Praterstern → Handelskai</strong> (2 peatust) + 11 min jalgsi.
         </p>
       </div>
       <div>
-        <h2>🔔 Kesköö &amp; 1. jaanuar</h2>
+        <h2>🚇 Metroo &amp; kesköö 31.12</h2>
         <p>
-          Keskööl heliseb Stephansdomis suur kell <strong>Pummerin</strong> ja kõigil väljakutel kõlab <em>Doonau valss</em>. 1. jaanuaril kl <strong>11:15</strong> kantakse Stephansplatzil otse üle Viini Filharmoonikute uusaastakontsert.
+          <strong>U1 / U3 Stephansplatz</strong> suletakse u <strong>21:00</strong>. Kõik U-Bahn liinid (U1–U6) sõidavad 31.12 → 1.01 öö läbi (kuni ~03:00 tihedalt, hiljem 15 min vahega). Keskööl heliseb <strong>Pummerin</strong> ja kõlab <em>Doonau valss</em>.
         </p>
       </div>
       <div>
         <h2>🎒 Turvakontroll &amp; hädaabi</h2>
         <p>
-          Klaaspudelid, suured seljakotid ja pürotehnika on keelatud. Hädaabinumbrid Austrias: <strong>112</strong> (Euroopa hädaabi), <strong>144</strong> (kiirabi), <strong>133</strong> (politsei). Allikas: <a href="https://wienersilvesterpfad.at/programm/" target="_blank" rel="noopener noreferrer" class="link-gmaps">wienersilvesterpfad.at</a>.
+          Klaaspudelid, suured seljakotid ja pürotehnika on keelatud. Reaalajas ümbersõidud kontrolli <strong>WienMobil</strong> äpist või nupust <strong>🏠 Koju</strong>. Hädaabi: <strong>112</strong> / kiirabi <strong>144</strong> / politsei <strong>133</strong>.
         </p>
       </div>
     </footer>
@@ -1493,6 +1575,17 @@
           tips: 'U1/U2/S-Bahn Praterstern (3 min jalutada). Alates 18:00 on sissepääsul turvakontroll (ilma klaaspudelite ja pürotehnikata).'
         },
 
+        // --- HOME BASE: FORSTHAUSGASSE 11, 1200 WIEN ---
+        {
+          id: 'home-forsthaus', type: 'transit', area: 'home', isHome: true,
+          name: '🏠 Majutus: Forsthausgasse 11', lines: ['31', 'U4', 'U6'],
+          lat: 48.24565, lng: 16.37237,
+          address: 'Forsthausgasse 11, 1200 Wien', gmapsQuery: 'Forsthausgasse 11, 1200 Wien, Austria',
+          subtitle: 'Kojusõit öösel: Tramm 31 (Friedrich-Engels-Platz, 6 min) · U4 Heiligenstadt (10 min) · Bus 11A/N29',
+          time: 'Öine ühistransport töötab terve öö',
+          tips: 'Kesklinnast (1–5): jaluta Schottenringi → otse Tramm 31 Friedrich-Engels-Platzi (öö läbi!) + 6 min jalgsi. Või U4 Heiligenstadti + 10 min jalgsi. Praterist (8): S-Bahn Praterstern → Handelskai (2 peatust) + 11 min jalgsi.'
+        },
+
         // --- 12 METRO / TRAIN STATIONS ---
         { id: 'u-rathaus', type: 'transit', area: 'inner', name: 'U-Bahn Rathaus', lines: ['U2'], lat: 48.2104, lng: 16.3554, address: 'Rathaus U2, 1010 Wien', gmapsQuery: 'U-Bahn Rathaus, Vienna', subtitle: 'Lähim jaam Rathausplatzile (1)', time: 'Töötab terve öö 31.12 → 1.01' },
         { id: 'u-schottentor', type: 'transit', area: 'inner', name: 'U-Bahn Schottentor', lines: ['U2'], lat: 48.2149, lng: 16.3633, address: 'Schottentor U2, 1010 Wien', gmapsQuery: 'U-Bahn Schottentor, Vienna', subtitle: 'Hea ligipääs Freyungile (2) ja Am Hofile (3)', time: 'Töötab terve öö 31.12 → 1.01' },
@@ -1707,6 +1800,9 @@
         } else if (poi.type === 'food') {
           size = [24, 24];
           html = `<div class="sp-marker sp-food${sel}">${FORK_SVG}</div>`;
+        } else if (poi.isHome) {
+          size = [32, 32];
+          html = `<div class="sp-marker${sel}" style="width:32px;height:32px;border-radius:999px;background:#10b981;color:#fff;border:2.5px solid #fff;font-size:15px">🏠</div>`;
         } else if (poi.type === 'transit') {
           size = [23, 23];
           const closedNow = poi.closedEarly && state.timeOffset >= 420; // >= 21:00
@@ -1866,6 +1962,7 @@
               <a href="${gmapsWalkUrl(poi)}" target="_blank" rel="noopener noreferrer" class="btn">
                 🚶 Jaluta siia
               </a>
+              ${!poi.isHome ? `<a href="https://www.google.com/maps/dir/?api=1&origin=${poi.lat},${poi.lng}&destination=48.24565,16.37237&travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn">🌙 Siit koju (ühistransport)</a>` : ''}
               <button id="btn-detail-route" type="button" class="btn">
                 ${inRoute ? '✓ Teekonnas (eemalda)' : '+ Lisa teekonda'}
               </button>
@@ -1914,7 +2011,10 @@
             badgeHtml = `<div class="sidebar-anim-badge"><span class="sidebar-anim-num">${poi.num}</span>${stageAnimSvg(poi.id, 'pin')}</div>`;
           } else if (poi.type === 'food') {
             badgeHtml = `<div class="sp-marker sp-food" style="width:26px;height:26px;flex-shrink:0;box-shadow:none">${FORK_SVG}</div>`;
-          } else if (poi.type === 'transit') {
+          } else if (poi.isHome) {
+          size = [32, 32];
+          html = `<div class="sp-marker${sel}" style="width:32px;height:32px;border-radius:999px;background:#10b981;color:#fff;border:2.5px solid #fff;font-size:15px">🏠</div>`;
+        } else if (poi.type === 'transit') {
             badgeHtml = `<div class="sp-marker sp-transit${poi.closedEarly ? ' sp-transit-closed' : ''}" style="width:26px;height:26px;flex-shrink:0;box-shadow:none">${poi.lines.includes('S') ? 'U/S' : 'U'}</div>`;
           } else if (poi.type === 'access') {
             badgeHtml = `<div class="sp-marker sp-access" style="width:24px;height:24px;flex-shrink:0;box-shadow:none">→</div>`;
@@ -2167,9 +2267,21 @@
       document.getElementById('btn-view-prater').addEventListener('click', () => {
         map.flyTo([48.2158, 16.3982], 15, { duration: 0.5 });
       });
-      document.getElementById('btn-view-all').addEventListener('click', () => {
-        map.fitBounds([[48.2005, 16.3550], [48.2192, 16.4040]], { padding: [24, 24] });
+      document.getElementById('btn-view-home').addEventListener('click', () => {
+        if (!state.layers.transit) { state.layers.transit = true; syncLayerChips(); }
+        selectPoi('home-forsthaus', true);
       });
+      document.getElementById('btn-view-all').addEventListener('click', () => {
+        map.fitBounds([[48.2005, 16.3550], [48.2470, 16.4040]], { padding: [24, 24] });
+      });
+
+      // Open filter details automatically on desktop (>=768px), collapsed on mobile
+      const controlsDetails = document.getElementById('controls-details');
+      const syncDetailsForViewport = () => {
+        controlsDetails.open = window.innerWidth >= 768;
+      };
+      syncDetailsForViewport();
+      window.addEventListener('resize', syncDetailsForViewport);
 
       // Live User GPS Location
       let userLocMarker = null;
