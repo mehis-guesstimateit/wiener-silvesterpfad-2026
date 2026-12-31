@@ -2,13 +2,20 @@
 <html lang="et">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Wiener Silvesterpfad 2026 — Ajakava &amp; interaktiivne kaart</title>
   <meta name="description" content="Viini aastavahetuse Wiener Silvesterpfad 2026 (31.12.2026, 14:00–02:00) interaktiivne kaart: 8 lava täpsed ajakavad, iseloomulikud animatsioonid, kellajoon, metroojaamad ja Google Mapsi lingid." />
   <meta property="og:title" content="Wiener Silvesterpfad 2026 — Ajakava &amp; interaktiivne kaart" />
   <meta property="og:description" content="Kõik 8 programmiasukohta koos täpse 2026 ajakava, animatsioonide, metrooinfo ja Google Mapsi linkidega." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#5d255f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Silvester 2026" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 
   <link
     rel="stylesheet"
@@ -89,7 +96,7 @@
     .app-wrap {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1290,6 +1297,9 @@
         <button id="btn-route-modal" type="button" class="btn">
           Teekond <span id="route-badge" class="count-badge">7</span>
         </button>
+        <button id="btn-install-app" type="button" class="btn" hidden title="Paigalda rakendusena telefoni avaekraanile">
+          📲 Paigalda
+        </button>
         <button id="btn-share" type="button" class="btn" title="Jaga kaardi linki">
           🔗 Jaga
         </button>
@@ -1576,6 +1586,37 @@
       <div>
         <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Viini aastavahetuse bingo:</div>
         <div id="bingo-fun-grid" class="bingo-grid"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Install App Guide Dialog (iOS Safari / fallback) -->
+  <dialog id="install-dialog" closedby="any">
+    <div class="dialog-head">
+      <div>
+        <h2>📲 Lisa telefoni avaekraanile</h2>
+        <p>Töötab täisekraanil nagu päris äpp (ka kehva kesköö-leviga!)</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-sm" aria-label="Sulge aken">Sulge ✕</button>
+      </form>
+    </div>
+    <div class="dialog-body" style="font-size:13px">
+      <div class="plan-step">
+        <div class="plan-step-head"><span>🤖 Android (Chrome / Edge / Brave)</span></div>
+        <div style="color:var(--muted)">
+          Vajuta brauseri ülanurgas <strong>⋮ menüü</strong> → <strong>„Lisa avakuvale“ / „Install app“</strong>.
+        </div>
+      </div>
+      <div class="plan-step">
+        <div class="plan-step-head"><span>🍎 iPhone (Safari)</span></div>
+        <div style="color:var(--muted)">
+          1. Vajuta ekraani allosas <strong>Jaga (↑)</strong> nuppu.<br />
+          2. Keri alla ja vali <strong>„Lisa avakuvale“ (Add to Home Screen)</strong> → <strong>Lisa</strong>.
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">
+        💡 Pärast paigaldamist salvestatakse ajakavad, helid ja juba vaadatud kaardiosad telefoni vahemällu, nii et äpp avaneb kiiresti ka siis, kui Viini mobiilivõrk keskööl üle koormatud on.
       </div>
     </div>
   </dialog>
@@ -3419,6 +3460,52 @@
 
       [planDialog, bingoDialog].forEach((d) => {
         d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      });
+
+      // =========================================================================
+      // 11. PWA SERVICE WORKER & MOBILE INSTALL PROMPT
+      // =========================================================================
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      const installBtn = document.getElementById('btn-install-app');
+      const installDialog = document.getElementById('install-dialog');
+      installDialog.addEventListener('click', (e) => { if (e.target === installDialog) installDialog.close(); });
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      let deferredInstallPrompt = null;
+
+      if (!isStandalone && isIos) {
+        installBtn.hidden = false;
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone) installBtn.hidden = false;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn.hidden = true;
+        showToast('📲 Äpp paigaldatud avaekraanile!');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            installBtn.hidden = true;
+          }
+        } else {
+          installDialog.showModal();
+        }
       });
 
       // Initial render
