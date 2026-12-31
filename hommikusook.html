@@ -129,6 +129,9 @@
     .pill-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
     .pill-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-text); }
+    .pill-closed { background: #450a0a; color: #fecaca; border: 1px solid #ef4444; }
+    .bf-pin.is-closed { background: #64748b; color: #e2e8f0; opacity: 0.65; }
+    .spot-item.is-closed { opacity: 0.68; }
 
     h1 {
       margin: 4px 0 2px;
@@ -442,16 +445,16 @@
     </header>
 
     <div class="holiday-note" role="note">
-      <strong>📅 1. jaanuari (uusaasta) nipp:</strong> Riigipühal on kaubanduskeskused (Q19, Millennium City) suletud ja osa kohvikuid puhkab. <strong>1.01 hommikul</strong> on kõige kindlamad <strong>Simitchi</strong> (42 m, 4.7 ★ / 180+ arvustust), <strong>Anker / S’Weckerl</strong> U4 Heiligenstadtis (660 m) ja <strong>Öz Mega Bäckerei</strong> (600 m). <strong>2. jaanuaril</strong> on parimad <strong>bäckquem</strong> (523 arvustust), <strong>Cafe Coretto</strong> (550+ arvustust) ja <strong>Le Brunch</strong> (~296 arvustust)!
+      <strong>🕒 Täna, 31.12 (vana-aastaõhtu):</strong> <strong>bäckquem</strong> on jõulupuhkusel kuni 10.01 (🔴 suletud). <strong>Täna lahti:</strong> <strong>Cafe Coretto</strong> (09–22, <em>1.–2.01 kinni!</em>), <strong>Simitchi</strong> (42 m!), <strong>Q19 / Café Maestra</strong> (kuni 15:00), <strong>Millennium City / Tauber</strong> (kuni 14:00) ja <strong>Anker Heiligenstadt</strong> (lõunani, ka 1.01!).
     </div>
 
     <div class="card controls-bar">
       <nav aria-label="Hommikusöögikohtade filter" class="filter-row">
-        <button type="button" class="chip is-active" data-filter="all">Kõik (9)</button>
+        <button type="button" class="chip is-active" data-filter="open31">🟢 Täna 31.12 avatud (8)</button>
+        <button type="button" class="chip" data-filter="all">Kõik (9)</button>
         <button type="button" class="chip" data-filter="top">🏆 150+ arvustust</button>
         <button type="button" class="chip" data-filter="close">🚶 Kohe kõrval (&lt; 600 m)</button>
         <button type="button" class="chip" data-filter="holiday">📅 1.01 kindlamad</button>
-        <button type="button" class="chip" data-filter="brunch">⭐ Brunch &amp; Falstaff</button>
       </nav>
 
       <div class="sort-wrap">
@@ -500,6 +503,8 @@
           reviewCount: 523,
           reviewLabel: '4.9 ★ · ~523 arvustust',
           extraBadge: 'Falstaff 89 p',
+          status31: 'closed',
+          status31Text: '🔴 Täna 31.12 SULETUD (puhkus 24.12–10.01)',
           smallSample: false,
           category: 'Käsitööpagar & trendikas hommikusöök',
           tags: ['top', 'brunch'],
@@ -507,8 +512,8 @@
           distM: 1037, walkMin: 13,
           address: 'Jägerstraße 62–64, 1200 Wien',
           gmapsQuery: 'bäckquem, Jägerstraße 62-64, 1200 Wien',
-          hours: 'E–L (kontrolli 1.01 lahtiolekut Google Mapsist)',
-          holidayNote: 'Kõrgeima kaalutud skooriga hommikusöögikoht ümbruskonnas — 2. jaanuariks kindel nr 1!',
+          hours: 'SULETUD 24.12 – 10.01 (jõulupuhkus). Tavaliselt E–R 06:00–16:30, P 07:30–13:00',
+          holidayNote: '⚠️ Ametlikul kodulehel kinnitatud talvepuhkus kuni 10. jaanuarini — ära täna ega homme kohale jaluta!',
           dishes: [
             '🥑 Steiermarki avokaadoleib kõrvitsaseemneõli & bio-praemunadega',
             '🥖 Brotocniki käsitööleib & saiakesed',
@@ -525,15 +530,17 @@
           reviewCount: 550,
           reviewLabel: '4.6 ★ · 550+ arvustust',
           extraBadge: 'Enim arvustusi',
+          status31: 'open',
+          status31Text: '🟢 Täna 31.12 AVATUD 09:00–22:00',
           smallSample: false,
           category: 'Traditsiooniline Viini kohvik-restoran',
-          tags: ['top', 'close', 'brunch'],
+          tags: ['open31', 'top', 'close', 'brunch'],
           lat: 48.24541, lng: 16.37520,
           distM: 211, walkMin: 3,
           address: 'Forsthausgasse 15 (Ecke Leystraße), 1200 Wien',
           gmapsQuery: 'Cafe Coretto, Forsthausgasse 15, 1200 Wien',
-          hours: 'Hommikusöök & soe köök · kontrolli 1.01 aegu',
-          holidayNote: 'Vaid 3 min jalgsi samal tänaval! Pereettevõte — 1.01 võib olla suletud või hiljem avatud.',
+          hours: 'Täna 31.12: 09:00–22:00 (kinnitatud coretto.at!) · Tel +43 1 332 37 08',
+          holidayNote: 'Täna (31.12) kindlalt avatud ja vaid 3 min jalgsi! NB: 01.01–02.01 on Coretto SULETUD!',
           dishes: [
             '☕ Klassikaline Viini hommikusöök & kohv',
             '🥩 Wiener Schnitzel (eriti populaarsed šnitslinädalad)',
@@ -549,15 +556,17 @@
           reviewCount: 296,
           reviewLabel: '4.6 ★ · ~296 arvustust',
           extraBadge: 'Falstaff ★',
+          status31: 'check',
+          status31Text: '🟡 Täna 31.12 (E–R 07–18, helista ette)',
           smallSample: false,
           category: 'Stiilne brunch-kohvik (Dresdner Straße)',
-          tags: ['top', 'brunch'],
+          tags: ['open31', 'top', 'brunch'],
           lat: 48.23748, lng: 16.37861,
           distM: 1019, walkMin: 13,
           address: 'Dresdner Straße 48–54, 1200 Wien',
           gmapsQuery: 'Le Brunch, Dresdner Straße 48-54, 1200 Wien',
-          hours: 'Kontrolli 1.01 lahtiolekut Google Mapsist',
-          holidayNote: '~13 min jalgsi (või 2 peatust Tramm 2/31). Väga tugev brunchi-menüü!',
+          hours: 'Tavaliselt E–R 07:00–18:00, P/püha 08:00–14:00 · Tel +43 681 10446103',
+          holidayNote: 'Kodulehel sulgemist pole, kuid 31.12 võib sulgeda varem (nt 14:00) — vaata Google Mapsist või helista enne minekut.',
           dishes: [
             '🥯 Kohevad hummuse-bagelid & lõhebagel (toorjuust, rukola)',
             '🍞 French Toast vahtrasiirupiga',
@@ -573,9 +582,11 @@
           reviewCount: 180,
           reviewLabel: '4.7 ★ · 180+ arvustust',
           extraBadge: '42 m uksest!',
+          status31: 'open',
+          status31Text: '🟢 Täna 31.12 avatud (42 m uksest!)',
           smallSample: false,
           category: 'Türgi pagar & hommikusöök',
-          tags: ['top', 'close', 'holiday'],
+          tags: ['open31', 'top', 'close', 'holiday'],
           lat: 48.24528, lng: 16.37245,
           distM: 42, walkMin: 1,
           address: 'Forsthausgasse 16–20, 1200 Wien',
@@ -597,14 +608,16 @@
           reviewCount: 510,
           reviewLabel: '4.3 ★ · 500+ arvustust',
           extraBadge: 'Klassika',
+          status31: 'open',
+          status31Text: '🟢 Täna 31.12 AVATUD (keskus 09:00–14:00)',
           smallSample: false,
           category: 'Viini kohvik, võileivad & kondiiter',
-          tags: ['top', 'brunch'],
+          tags: ['open31', 'top', 'brunch'],
           lat: 48.24072, lng: 16.38498,
           distM: 1080, walkMin: 13,
           address: 'Handelskai 94–96 (Millennium City), 1200 Wien',
           gmapsQuery: 'Tauber Café Millennium City, Handelskai 94-96, 1200 Wien',
-          hours: 'Millennium City lahtiolekuaegadel (1.01 keskus kinni)',
+          hours: 'Täna 31.12: Millennium City poed 09:00–14:00 (gastro sageli 14:00+) · 1.01 suletud',
           holidayNote: '1.01 on Millennium City suletud; 2. jaanuaril väga kindel suure valikuga kohvik.',
           dishes: [
             '🥐 Klassikaline Wiener Frühstück (Semmel, pehme muna, moos)',
@@ -621,14 +634,16 @@
           reviewCount: 28,
           reviewLabel: '4.3 ★ · ~28 arvustust (uus 2026)',
           extraBadge: 'Falstaff 90 p',
+          status31: 'open',
+          status31Text: '🟢 Täna 31.12 AVATUD (Q19 09:00–15:00)',
           smallSample: true,
           category: 'Specialty coffee & Prantsuse-Viini bistroo',
-          tags: ['brunch'],
+          tags: ['open31', 'brunch'],
           lat: 48.25327, lng: 16.36724,
           distM: 928, walkMin: 12,
           address: 'Grinzinger Straße 112 (Q19), 1190 Wien',
           gmapsQuery: 'Café Maestra, Grinzinger Straße 112, 1190 Wien',
-          hours: 'E–L (Q19 lahtiolekuajad) · P & 1.01 suletud',
+          hours: 'Täna 31.12: Q19 avatud 09:00–15:00 · 1.01 suletud · 2.01 avatud 09:00–18:00',
           holidayNote: 'Avati alles mais 2026 (seetõttu ~28 arvustust), aga Falstaff andis kohe 90 punkti! 1.01 suletud, 2.01 super!',
           dishes: [
             '🥪 Krõbedad juuretisesaia-croque’id (Kasses-Brot)',
@@ -645,9 +660,11 @@
           reviewCount: 19,
           reviewLabel: '4.6 ★ · ~19 arvustust (väike valim)',
           extraBadge: 'Avatud 06–22',
+          status31: 'check',
+          status31Text: '🟡 Täna 31.12 (tavaliselt 06–22)',
           smallSample: true,
           category: 'Pagar & kiire hommik',
-          tags: ['close', 'holiday'],
+          tags: ['open31', 'close', 'holiday'],
           lat: 48.24175, lng: 16.37796,
           distM: 599, walkMin: 8,
           address: 'Marchfeldstraße 15, 1200 Wien',
@@ -668,9 +685,11 @@
           reviewCount: 14,
           reviewLabel: '4.9 ★ · ~14 arvustust (väike valim)',
           extraBadge: '190 m',
+          status31: 'check',
+          status31Text: '🟡 Täna 31.12 (tavaliselt 07–23)',
           smallSample: true,
           category: 'Väike naabruskonna kohvik',
-          tags: ['close'],
+          tags: ['open31', 'close'],
           lat: 48.24629, lng: 16.37475,
           distM: 190, walkMin: 3,
           address: 'Leystraße 8, 1200 Wien',
@@ -690,9 +709,11 @@
           reviewCount: 120,
           reviewLabel: '3.4 ★ · 100+ arvustust (jaamapagar)',
           extraBadge: '1.01 kindel!',
+          status31: 'open',
+          status31Text: '🟢 Täna 31.12 avatud (kuni ~13–14) + 1.01!',
           smallSample: false,
           category: 'Viini ketipagarid transpordisõlmes',
-          tags: ['holiday'],
+          tags: ['open31', 'holiday'],
           lat: 48.24915, lng: 16.36490,
           distM: 660, walkMin: 9,
           address: 'Boschstraße 8 / U4 Heiligenstadt, 1190 Wien',
@@ -746,9 +767,9 @@
       }).addTo(map).bindTooltip('🏠 Majutus: Forsthausgasse 11', { direction: 'top', offset: [0, -18], className: 'bf-tooltip' });
 
       const markersLayer = L.layerGroup().addTo(map);
-      let activeFilter = 'all';
+      let activeFilter = 'open31';
       let activeSort = 'weighted';
-      let selectedId = 'baeckquem';
+      let selectedId = 'coretto';
 
       function placeUrl(s) {
         return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.gmapsQuery)}`;
@@ -757,10 +778,22 @@
         return `https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lng}&destination=${s.lat},${s.lng}&travelmode=walking`;
       }
 
+      function statusBadgeHtml(s) {
+        if (s.status31 === 'closed') return `<span class="pill pill-closed">${s.status31Text}</span>`;
+        if (s.status31 === 'open') return `<span class="pill pill-ok">${s.status31Text}</span>`;
+        return `<span class="pill pill-warn">${s.status31Text}</span>`;
+      }
+
       function getSortedFilteredSpots() {
         let list = activeFilter === 'all' ? [...SPOTS] : SPOTS.filter((s) => s.tags.includes(activeFilter));
         if (activeSort === 'weighted') {
-          list.sort((a, b) => weightedScore(b) - weightedScore(a));
+          list.sort((a, b) => {
+            // Always push confirmed closed-today places below open ones
+            const ca = a.status31 === 'closed' ? 1 : 0;
+            const cb = b.status31 === 'closed' ? 1 : 0;
+            if (ca !== cb) return ca - cb;
+            return weightedScore(b) - weightedScore(a);
+          });
         } else if (activeSort === 'reviews') {
           list.sort((a, b) => b.reviewCount - a.reviewCount);
         } else {
@@ -776,16 +809,17 @@
         list.forEach((s, idx) => {
           const rank = idx + 1;
           const sel = s.id === selectedId;
+          const closedCls = s.status31 === 'closed' ? ' is-closed' : '';
           const m = L.marker([s.lat, s.lng], {
             zIndexOffset: sel ? 800 : 400,
             icon: L.divIcon({
               className: '',
-              html: `<div class="bf-pin${sel ? ' is-selected' : ''}">${rank}</div>`,
+              html: `<div class="bf-pin${sel ? ' is-selected' : ''}${closedCls}">${rank}</div>`,
               iconSize: [30, 30],
               iconAnchor: [15, 15]
             })
           });
-          m.bindTooltip(`#${rank} ${s.name} · ${s.reviewLabel} (${s.distM} m)`, { direction: 'top', offset: [0, -15], className: 'bf-tooltip' });
+          m.bindTooltip(`#${rank} ${s.name} · ${s.status31Text}`, { direction: 'top', offset: [0, -15], className: 'bf-tooltip' });
           m.on('click', () => { selectedId = s.id; renderAll(false); });
           m.addTo(markersLayer);
         });
@@ -805,10 +839,9 @@
         document.getElementById('detail-box').innerHTML = `
           <div>
             <div class="badges-row">
+              ${statusBadgeHtml(cur)}
               <span class="rating-pill${cur.smallSample ? ' is-small-sample' : ''}">#${curRank} · ${cur.reviewLabel}</span>
-              ${cur.extraBadge ? `<span class="pill pill-accent">${cur.extraBadge}</span>` : ''}
               <span class="pill pill-muted">${cur.distM} m · ~${cur.walkMin} min jalgsi</span>
-              ${cur.tags.includes('holiday') ? '<span class="pill pill-ok">1.01 kindlam</span>' : ''}
             </div>
             <h2>${cur.name}</h2>
             <p class="subtitle" style="margin-bottom:6px">${cur.category} · ${cur.address}</p>
@@ -816,7 +849,7 @@
             ${dishChips(cur.dishes)}
             <p style="margin:4px 0 6px;font-size:12.5px;color:var(--muted)">${cur.summary}</p>
             <div style="font-size:12px;color:var(--muted)"><strong>Ajad:</strong> ${cur.hours}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>1. jaanuar:</strong> ${cur.holidayNote}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>Pühade märkus:</strong> ${cur.holidayNote}</div>
           </div>
           <div class="detail-actions">
             <a href="${placeUrl(cur)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ava Google Mapsis (arvustused &amp; ajad) ↗</a>
@@ -828,10 +861,11 @@
         ul.innerHTML = '';
         list.forEach((s, idx) => {
           const rank = idx + 1;
+          const closedCls = s.status31 === 'closed' ? ' is-closed' : '';
           const li = document.createElement('li');
-          li.className = `spot-item${s.id === selectedId ? ' is-selected' : ''}`;
+          li.className = `spot-item${s.id === selectedId ? ' is-selected' : ''}${closedCls}`;
           li.innerHTML = `
-            <div class="bf-pin${s.id === selectedId ? ' is-selected' : ''}" style="flex-shrink:0;box-shadow:none">${rank}</div>
+            <div class="bf-pin${s.id === selectedId ? ' is-selected' : ''}${closedCls}" style="flex-shrink:0;box-shadow:none">${rank}</div>
             <div style="flex:1;min-width:0">
               <button type="button" class="spot-trigger">
                 <div class="spot-head">
@@ -839,8 +873,8 @@
                   <span class="spot-dist">${s.distM} m · ${s.walkMin} min</span>
                 </div>
                 <div class="badges-row" style="margin:4px 0">
+                  ${statusBadgeHtml(s)}
                   <span class="rating-pill${s.smallSample ? ' is-small-sample' : ''}">${s.reviewLabel}</span>
-                  ${s.extraBadge ? `<span class="pill pill-muted" style="font-size:11px;padding:1px 7px">${s.extraBadge}</span>` : ''}
                 </div>
                 <p class="spot-sub">${s.category} · ${s.address}</p>
                 ${dishChips(s.dishes)}

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'silvester-shell-v3';
+const SHELL_CACHE = 'silvester-shell-v4';
 const TILE_CACHE = 'silvester-tiles-v1';
 const SHELL_URLS = [
   './',
