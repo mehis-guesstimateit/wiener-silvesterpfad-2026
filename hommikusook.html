@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hommikusöögikohad — Forsthausgasse 11 (1 km raadius)</title>
-  <meta name="description" content="Parimad hommikusöögikohad, pagariärid ja brunch-kohvikud 1 km raadiuses aadressist Forsthausgasse 11, 1200 Wien koos Google Mapsi ja jalgsi kaugustega." />
+  <meta name="description" content="Parimad hommikusöögikohad, pagariärid ja brunch-kohvikud 1 km raadiuses aadressist Forsthausgasse 11, 1200 Wien koos Google arvustuste arvu, kiidetud roogade ja jalgsijuhistega." />
   <meta name="theme-color" content="#5d255f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -79,7 +79,7 @@
     a { color: inherit; }
 
     .app-wrap {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       display: flex;
@@ -119,7 +119,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -181,19 +181,32 @@
       font-size: 12.5px;
     }
 
-    /* Filter Chips */
+    /* Filter + Sort Bar */
+    .controls-bar {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 820px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
     .filter-row {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 8px 12px;
       scrollbar-width: none;
     }
     .filter-row::-webkit-scrollbar { display: none; }
 
     .chip {
       flex-shrink: 0;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -208,6 +221,15 @@
       color: #fff;
     }
 
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
     /* Main Grid */
     .main-grid {
       display: grid;
@@ -216,7 +238,7 @@
       align-items: start;
     }
     @media (min-width: 1024px) {
-      .main-grid { grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); }
+      .main-grid { grid-template-columns: minmax(0, 1.25fr) minmax(420px, 1fr); }
     }
 
     .map-card { overflow: hidden; }
@@ -291,6 +313,46 @@
     }
     .bf-tooltip::before { display: none; }
 
+    /* Dish Chips ("Millest peamiselt räägitakse") */
+    .dishes-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 7px;
+    }
+    .dish-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Rating summary pill */
+    .rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .rating-pill.is-small-sample {
+      background: var(--surface-2);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
     /* Selected detail beneath map */
     .detail-box {
       padding: 14px 16px;
@@ -350,9 +412,8 @@
       color: var(--brand-bright);
       flex-shrink: 0;
     }
-    .spot-desc { margin: 3px 0 6px; font-size: 12.5px; color: var(--muted); }
-    .spot-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .spot-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+    .spot-sub { margin: 2px 0 5px; font-size: 12px; color: var(--muted); }
+    .spot-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; margin-top: 4px; }
     .link-gmaps { color: var(--link); font-weight: 700; text-decoration: none; }
     .link-gmaps:hover { text-decoration: underline; }
   </style>
@@ -363,39 +424,50 @@
       <div>
         <div class="badges-row">
           <span class="pill pill-home">🏠 Forsthausgasse 11, 1200 Wien</span>
-          <span class="pill pill-muted">1 km raadius (jalgsi 1–13 min)</span>
+          <span class="pill pill-muted">1 km raadius · järjestatud hinde &amp; arvustuste arvu järgi</span>
         </div>
         <h1>🥐 Hommikusöök &amp; kohvikud ööbimiskoha lähedal</h1>
         <p class="subtitle">
-          Kontrollitud kohvikud, brunchi-kohad ja pagariärid Forsthausgasse 11 ümbruses koos Google Mapsi jalgsijuhistega.
+          Arvesse on võetud nii Google’i hinne kui ka arvustuste maht, koos roogadega, millest arvustustes peamiselt räägitakse.
         </p>
       </div>
 
       <div class="header-actions">
         <a href="./index.html" class="btn btn-primary">← Silvesterpfad kaart</a>
         <a href="https://www.google.com/maps/search/Fr%C3%BChst%C3%BCck+Cafe/@48.24565,16.37237,16z" target="_blank" rel="noopener noreferrer" class="btn">
-          🗺️ Ava Google Mapsis
+          🗺️ Google Maps
         </a>
         <button id="btn-theme" type="button" class="btn" aria-label="Vaheta heledat ja tumedat teemat" title="Vaheta teemat">🌗</button>
       </div>
     </header>
 
     <div class="holiday-note" role="note">
-      <strong>📅 Tähtis 1. jaanuari (uusaasta) meeldetuletus:</strong> 1. jaanuar on Austrias riigipüha, seega kaubanduskeskused (Q19, Millennium City) on suletud ja osa kohvikuid puhkab. <strong>1. jaanuari hommikul</strong> on kõige kindlamad <strong>Simitchi</strong> (42 m, ukselt üle kontrollida), <strong>Anker / S’Weckerl</strong> Heiligenstadti U4 jaamas (670 m) ja <strong>Ölz Mega Bäckerei</strong> (600 m). <strong>2. jaanuaril</strong> on avatud ka kõik tipp-brunchikohad!
+      <strong>📅 1. jaanuari (uusaasta) nipp:</strong> Riigipühal on kaubanduskeskused (Q19, Millennium City) suletud ja osa kohvikuid puhkab. <strong>1.01 hommikul</strong> on kõige kindlamad <strong>Simitchi</strong> (42 m, 4.7 ★ / 180+ arvustust), <strong>Anker / S’Weckerl</strong> U4 Heiligenstadtis (660 m) ja <strong>Öz Mega Bäckerei</strong> (600 m). <strong>2. jaanuaril</strong> on parimad <strong>bäckquem</strong> (523 arvustust), <strong>Cafe Coretto</strong> (550+ arvustust) ja <strong>Le Brunch</strong> (~296 arvustust)!
     </div>
 
-    <nav aria-label="Hommikusöögikohtade filter" class="card filter-row">
-      <button type="button" class="chip is-active" data-filter="all">Kõik (9)</button>
-      <button type="button" class="chip" data-filter="close">🚶 Kohe kõrval (&lt; 600 m)</button>
-      <button type="button" class="chip" data-filter="holiday">📅 1.01 kindlamad</button>
-      <button type="button" class="chip" data-filter="brunch">⭐ Brunch &amp; Falstaff</button>
-      <button type="button" class="chip" data-filter="bakery">🥐 Pagar &amp; kiire</button>
-    </nav>
+    <div class="card controls-bar">
+      <nav aria-label="Hommikusöögikohtade filter" class="filter-row">
+        <button type="button" class="chip is-active" data-filter="all">Kõik (9)</button>
+        <button type="button" class="chip" data-filter="top">🏆 150+ arvustust</button>
+        <button type="button" class="chip" data-filter="close">🚶 Kohe kõrval (&lt; 600 m)</button>
+        <button type="button" class="chip" data-filter="holiday">📅 1.01 kindlamad</button>
+        <button type="button" class="chip" data-filter="brunch">⭐ Brunch &amp; Falstaff</button>
+      </nav>
+
+      <div class="sort-wrap">
+        <label for="sort-select"><strong>Järjesta:</strong></label>
+        <select id="sort-select" class="btn btn-sm">
+          <option value="weighted">⭐ Parim (hinne + arvustuste arv)</option>
+          <option value="reviews">💬 Enim arvustusi</option>
+          <option value="distance">🚶 Lähim uksest</option>
+        </select>
+      </div>
+    </div>
 
     <main class="main-grid">
       <section aria-label="1 km raadiusega hommikusöögikaart" class="card map-card">
         <div class="map-toolbar">
-          <span><strong>Roheline 🏠</strong> = Forsthausgasse 11 · ring = 1 km raadius</span>
+          <span><strong>Roheline 🏠</strong> = Forsthausgasse 11 · ring = 1 km</span>
           <button id="btn-reset-map" type="button" class="btn btn-sm">Kogu 1 km ring</button>
         </div>
         <div id="map" role="application" aria-label="Hommikusöögikohtade kaart Forsthausgasse 11 ümber"></div>
@@ -422,79 +494,134 @@
 
       const SPOTS = [
         {
-          id: 'simitchi', num: 1,
+          id: 'baeckquem',
+          name: 'bäckquem',
+          rating: 4.9,
+          reviewCount: 523,
+          reviewLabel: '4.9 ★ · ~523 arvustust',
+          extraBadge: 'Falstaff 89 p',
+          smallSample: false,
+          category: 'Käsitööpagar & trendikas hommikusöök',
+          tags: ['top', 'brunch'],
+          lat: 48.23636, lng: 16.37116,
+          distM: 1037, walkMin: 13,
+          address: 'Jägerstraße 62–64, 1200 Wien',
+          gmapsQuery: 'bäckquem, Jägerstraße 62-64, 1200 Wien',
+          hours: 'E–L (kontrolli 1.01 lahtiolekut Google Mapsist)',
+          holidayNote: 'Kõrgeima kaalutud skooriga hommikusöögikoht ümbruskonnas — 2. jaanuariks kindel nr 1!',
+          dishes: [
+            '🥑 Steiermarki avokaadoleib kõrvitsaseemneõli & bio-praemunadega',
+            '🥖 Brotocniki käsitööleib & saiakesed',
+            '🥣 Bircher-müsli (ka vegan)',
+            '🍰 Nutella Cheesecake & šokolaadi-moonitort',
+            '🥧 Päevased soolased quiche’id'
+          ],
+          summary: 'Ümbruskonna kõige kõrgemalt hinnatud ja suure arvustuste arvuga brunch-pagar — inimesed kiidavad eriti kodust tunnet, värsket Brotocniki leiba ja väikeröstikodade kohvi.'
+        },
+        {
+          id: 'coretto',
+          name: 'Cafe & Restaurant Coretto',
+          rating: 4.6,
+          reviewCount: 550,
+          reviewLabel: '4.6 ★ · 550+ arvustust',
+          extraBadge: 'Enim arvustusi',
+          smallSample: false,
+          category: 'Traditsiooniline Viini kohvik-restoran',
+          tags: ['top', 'close', 'brunch'],
+          lat: 48.24541, lng: 16.37520,
+          distM: 211, walkMin: 3,
+          address: 'Forsthausgasse 15 (Ecke Leystraße), 1200 Wien',
+          gmapsQuery: 'Cafe Coretto, Forsthausgasse 15, 1200 Wien',
+          hours: 'Hommikusöök & soe köök · kontrolli 1.01 aegu',
+          holidayNote: 'Vaid 3 min jalgsi samal tänaval! Pereettevõte — 1.01 võib olla suletud või hiljem avatud.',
+          dishes: [
+            '☕ Klassikaline Viini hommikusöök & kohv',
+            '🥩 Wiener Schnitzel (eriti populaarsed šnitslinädalad)',
+            '🍲 Veiseguljašš klimpidega (Gulasch mit Nockerl)',
+            '🫓 Ungari Lángos'
+          ],
+          summary: 'Suurima arvustuste arvuga (550+) kindel perekoht kohe teie tänaval. Arvustustes kiidetakse eriti sõbralikku pererahvast, ausaid hindu, talveaeda ja klassikalist Austria-Ungari kööki.'
+        },
+        {
+          id: 'lebrunch',
+          name: 'Le Brunch',
+          rating: 4.6,
+          reviewCount: 296,
+          reviewLabel: '4.6 ★ · ~296 arvustust',
+          extraBadge: 'Falstaff ★',
+          smallSample: false,
+          category: 'Stiilne brunch-kohvik (Dresdner Straße)',
+          tags: ['top', 'brunch'],
+          lat: 48.23748, lng: 16.37861,
+          distM: 1019, walkMin: 13,
+          address: 'Dresdner Straße 48–54, 1200 Wien',
+          gmapsQuery: 'Le Brunch, Dresdner Straße 48-54, 1200 Wien',
+          hours: 'Kontrolli 1.01 lahtiolekut Google Mapsist',
+          holidayNote: '~13 min jalgsi (või 2 peatust Tramm 2/31). Väga tugev brunchi-menüü!',
+          dishes: [
+            '🥯 Kohevad hummuse-bagelid & lõhebagel (toorjuust, rukola)',
+            '🍞 French Toast vahtrasiirupiga',
+            '🥑 Täisteraleib avokaadokreemi & suitsulõhega',
+            '🥐 Vaarikacroissantid & värsked koogid'
+          ],
+          summary: '20. linnaosa populaarseim spetsiaalselt brunchile keskendunud kohvik (~300 arvustust). Kiidetakse värskeid bageleid, magusat French Toasti ja mõnusat interjööri.'
+        },
+        {
+          id: 'simitchi',
           name: 'Simitchi',
-          rating: '4.7 ★',
+          rating: 4.7,
+          reviewCount: 180,
+          reviewLabel: '4.7 ★ · 180+ arvustust',
+          extraBadge: '42 m uksest!',
+          smallSample: false,
           category: 'Türgi pagar & hommikusöök',
-          tags: ['close', 'holiday', 'bakery'],
+          tags: ['top', 'close', 'holiday'],
           lat: 48.24528, lng: 16.37245,
           distM: 42, walkMin: 1,
           address: 'Forsthausgasse 16–20, 1200 Wien',
           gmapsQuery: 'Simitchi, Forsthausgasse 16-20, 1200 Wien',
           hours: 'E–R 06:30–19:00 · P & pühad 08:00–19:00 (L suletud)',
-          holidayNote: 'Riigipühadel tavaliselt avatud al 08:00 — asub otse üle tee (42 m)!',
-          highlights: 'Värsked soojad seesamirõngad (Simit), kuulus Türgi Kumru võileib, klassikalised hommikusöögid ja väga hea kohv. Suured portsjonid ja sõbralik teenindus.'
+          holidayNote: 'Asub otse üle tee (42 m) ja graafiku järgi avatud ka pühadel al 08:00 — parim 1.01 hommikuks!',
+          dishes: [
+            '🥯 Värsked soojad seesamirõngad (Simit) & Simit-toastid',
+            '🥪 Kumru (soe Türgi sai sucuk-vorsti ja sulajuustuga)',
+            '🍳 Istanbul Classic Breakfast (Türgi hommikusöögitaldrik)',
+            '☕ Värske kohv & Türgi tee'
+          ],
+          summary: '180+ tugeva arvustusega hitt kohe teie maja vastas! Külalised kiidavad enim sooja Kumru võileiba, värskeid seesamirõngaid, suuri portsjoneid ja kiiret teenindust.'
         },
         {
-          id: 'falan', num: 2,
-          name: 'Le Cafe Falan',
-          rating: '4.8 ★',
-          category: 'Hubane naabruskonna kohvik',
-          tags: ['close'],
-          lat: 48.24629, lng: 16.37475,
-          distM: 190, walkMin: 3,
-          address: 'Leystraße 8, 1200 Wien',
-          gmapsQuery: 'Le Cafe Falan, Leystraße 8, 1200 Wien',
-          hours: 'E–L 07:00–23:00 · P 08:00–22:00',
-          holidayNote: 'Kontrolli 1.01 lahtiolekut Google Mapsist.',
-          highlights: 'Üks piirkonna kõrgeima hindega kohalikke kohvikuid — rahulik hommikune õhkkond, väga hea kohv ja äärmiselt sõbralik teenindus.'
+          id: 'tauber',
+          name: 'Tauber Café (Millennium City)',
+          rating: 4.3,
+          reviewCount: 510,
+          reviewLabel: '4.3 ★ · 500+ arvustust',
+          extraBadge: 'Klassika',
+          smallSample: false,
+          category: 'Viini kohvik, võileivad & kondiiter',
+          tags: ['top', 'brunch'],
+          lat: 48.24072, lng: 16.38498,
+          distM: 1080, walkMin: 13,
+          address: 'Handelskai 94–96 (Millennium City), 1200 Wien',
+          gmapsQuery: 'Tauber Café Millennium City, Handelskai 94-96, 1200 Wien',
+          hours: 'Millennium City lahtiolekuaegadel (1.01 keskus kinni)',
+          holidayNote: '1.01 on Millennium City suletud; 2. jaanuaril väga kindel suure valikuga kohvik.',
+          dishes: [
+            '🥐 Klassikaline Wiener Frühstück (Semmel, pehme muna, moos)',
+            '🥪 Kuulsad Tauberi määrdevõileivad (Brötchen)',
+            '🥞 Kaiserschmarrn & Palatschinken (pannkoogid)',
+            '☕ Julius Meinl kohv & guljaššsupp'
+          ],
+          summary: 'Üle 500 arvustusega kindel Viini kohvikuklassika. Kõige rohkem räägitakse Julius Meinli kohvist, klassikalistest Viini võileibadest ja magustoitudest (Kaiserschmarrn, pannkoogid).'
         },
         {
-          id: 'coretto', num: 3,
-          name: 'Cafe & Restaurant Coretto',
-          rating: '4.6 ★',
-          category: 'Traditsiooniline Viini kohvik-restoran',
-          tags: ['close', 'brunch'],
-          lat: 48.24541, lng: 16.37520,
-          distM: 211, walkMin: 3,
-          address: 'Forsthausgasse 15 (Ecke Leystraße), 1200 Wien',
-          gmapsQuery: 'Cafe Coretto, Forsthausgasse 15, 1200 Wien',
-          hours: 'Hommikusöök & soe köök · kontrolli pühade aegu',
-          holidayNote: 'Pereettevõte otse samal tänaval — 1.01 võib olla suletud või hiljem avatud.',
-          highlights: 'Üle 500 arvustusega kohalik lemmik hubase talveaiaga: klassikaline Viini hommikusöök, hea kohv ja toekas Austria-Ungari koduköök.'
-        },
-        {
-          id: 'oelz', num: 4,
-          name: 'Ölz Mega Bäckerei',
-          rating: 'Pagar',
-          category: 'Suur pagariäri & kohv',
-          tags: ['close', 'holiday', 'bakery'],
-          lat: 48.24175, lng: 16.37796,
-          distM: 599, walkMin: 8,
-          address: 'Marchfeldstraße 15, 1200 Wien',
-          gmapsQuery: 'Marchfeldstraße 15, 1200 Wien Bäckerei',
-          hours: 'E–P 06:00–22:00',
-          holidayNote: 'Väga pikkade lahtiolekuaegadega (ka pühapäeviti) — hea varuplaan 1.01!',
-          highlights: 'Kohe Friedrich-Engels-Platzi kõrval: suur valik värskeid saiakesi, kukleid, võileibu ja kuuma kohvi.'
-        },
-        {
-          id: 'heiligenstadt-bakeries', num: 5,
-          name: 'Anker, S’Weckerl & Der Mann (Heiligenstadt U4)',
-          rating: 'Jaamapagarid',
-          category: 'Kindlad Viini pagariärid jaamas',
-          tags: ['holiday', 'bakery'],
-          lat: 48.24915, lng: 16.36490,
-          distM: 660, walkMin: 9,
-          address: 'Boschstraße 8 / U4 Heiligenstadt, 1190 Wien',
-          gmapsQuery: 'Anker Heiligenstadt, Boschstraße, 1190 Wien',
-          hours: 'Anker L/P/pühad 07:00–14:00 · S’Weckerl L–P 06:00–18:00',
-          holidayNote: 'Kõige kindlam valik 1. jaanuari riigipühal! (Asub kohe U4/S-Bahn jaamas.)',
-          highlights: 'Üle Donaukanali silla Heiligenstadti jaamas on kõrvuti kolm tuntud Viini pagariäri — värsked Semmel’id, croissantid, võileivad ja kohv ka riigipüha hommikul.'
-        },
-        {
-          id: 'maestra', num: 6,
+          id: 'maestra',
           name: 'Café Maestra (Q19)',
-          rating: 'Falstaff ★',
+          rating: 4.3,
+          reviewCount: 28,
+          reviewLabel: '4.3 ★ · ~28 arvustust (uus 2026)',
+          extraBadge: 'Falstaff 90 p',
+          smallSample: true,
           category: 'Specialty coffee & Prantsuse-Viini bistroo',
           tags: ['brunch'],
           lat: 48.25327, lng: 16.36724,
@@ -502,52 +629,92 @@
           address: 'Grinzinger Straße 112 (Q19), 1190 Wien',
           gmapsQuery: 'Café Maestra, Grinzinger Straße 112, 1190 Wien',
           hours: 'E–L (Q19 lahtiolekuajad) · P & 1.01 suletud',
-          holidayNote: '1.01 suletud (Q19 keskus), aga 2. jaanuariks üks piirkonna parimaid kohvikuid!',
-          highlights: 'Kuulsa Beaulieu tegijate moodne päevakohvik: Alt Wien specialty kohv, matcha, brioche, Eggs Benedict, granola ja värsked croissantid.'
+          holidayNote: 'Avati alles mais 2026 (seetõttu ~28 arvustust), aga Falstaff andis kohe 90 punkti! 1.01 suletud, 2.01 super!',
+          dishes: [
+            '🥪 Krõbedad juuretisesaia-croque’id (Kasses-Brot)',
+            '🍳 Eggs Benedict, brioche & granola',
+            '🍵 Salted Honey Matcha Latte',
+            '☕ Alt Wien specialty kohv & Spekulatius-jääkohv'
+          ],
+          summary: 'Kuulsa Beaulieu tegijate värske bistroo-kohvik. Google’is veel vähe arvustusi, kuna avati 2026. aastal, kuid toidukriitikud kiidavad specialty-kohvi ja juuretise-croque’e.'
         },
         {
-          id: 'backwerk', num: 7,
-          name: 'Backwerk & Tauber Café (Millennium City)',
-          rating: '4.3 ★',
-          category: 'Wiener Frühstück & kiire pagar',
-          tags: ['bakery', 'brunch'],
-          lat: 48.24140, lng: 16.38478,
-          distM: 990, walkMin: 12,
-          address: 'Handelskai 94–96, 1200 Wien',
-          gmapsQuery: 'Tauber Café Millennium City, Handelskai 94-96, 1200 Wien',
-          hours: 'Backwerk E–P 05:30–19:30 · Tauber keskuse aegadel',
-          holidayNote: 'Millennium City poed on 1.01 suletud; kontrolli jaamapoolse Backwerki lahtiolekut.',
-          highlights: 'Tauberis on klassikaline Wiener Frühstück, Julius Meinli kohv, kuulsad Viini määrdevõileivad ja Kaiserschmarrn; kõrval kiire Backwerk.'
+          id: 'oelz',
+          name: 'Öz Mega Bäckerei',
+          rating: 4.6,
+          reviewCount: 19,
+          reviewLabel: '4.6 ★ · ~19 arvustust (väike valim)',
+          extraBadge: 'Avatud 06–22',
+          smallSample: true,
+          category: 'Pagar & kiire hommik',
+          tags: ['close', 'holiday'],
+          lat: 48.24175, lng: 16.37796,
+          distM: 599, walkMin: 8,
+          address: 'Marchfeldstraße 15, 1200 Wien',
+          gmapsQuery: 'Öz Mega Bäckerei, Marchfeldstraße 15, 1200 Wien',
+          hours: 'E–P 06:00–22:00',
+          holidayNote: 'Vähem arvustusi (~19), kuid väga pikkade aegade tõttu hea varuplaan 1.01!',
+          dishes: [
+            '🥐 Värsked hommikused saiakesed & pirukad',
+            '🥖 Krõbedad kuklid & võileivad',
+            '☕ Kiire hommikukohv kaasa'
+          ],
+          summary: 'Praktiline naabruskonna pagariäri kohe Friedrich-Engels-Platzi lähedal. Arvustuste arv on väike (~19), kuid kohalikud hindavad värskeid küpsetisi ja pikki lahtiolekuaegu.'
         },
         {
-          id: 'lebrunch', num: 8,
-          name: 'Le Brunch',
-          rating: 'Falstaff ★',
-          category: 'Stiilne brunch-kohvik (20. linnaosa tipp)',
-          tags: ['brunch'],
-          lat: 48.23748, lng: 16.37861,
-          distM: 1019, walkMin: 13,
-          address: 'Dresdner Straße 48–54, 1200 Wien',
-          gmapsQuery: 'Le Brunch, Dresdner Straße 48-54, 1200 Wien',
-          hours: 'Kontrolli 1.01 lahtiolekut Google Mapsist (2.01 kindel valik)',
-          holidayNote: 'Täpselt 1 km piiril (~13 min jalgsi või 2 peatust Tramm 2/31).',
-          highlights: 'Falstaff Café Guide’is kiidetud hubane brunchi-oaas: kohevad hummuse-bagelid, French Toast vahtrasiirupiga, Ham & Eggs, kodused koogid ja suurepärane kohv.'
+          id: 'falan',
+          name: 'Le Cafe Falan',
+          rating: 4.9,
+          reviewCount: 14,
+          reviewLabel: '4.9 ★ · ~14 arvustust (väike valim)',
+          extraBadge: '190 m',
+          smallSample: true,
+          category: 'Väike naabruskonna kohvik',
+          tags: ['close'],
+          lat: 48.24629, lng: 16.37475,
+          distM: 190, walkMin: 3,
+          address: 'Leystraße 8, 1200 Wien',
+          gmapsQuery: 'Le Cafe Falan, Leystraße 8, 1200 Wien',
+          hours: 'E–L 07:00–23:00 · P 08:00–22:00',
+          holidayNote: 'Väga kõrge hinne (4.9 ★), aga vaid ~14 arvustust — hea vaikseks hommikukohviks 3 min kaugusel.',
+          dishes: [
+            '☕ Hommikukohv & espresso',
+            '🥐 Lihtne hommikusöök & väikesed suupisted'
+          ],
+          summary: 'Pisike kohalik kohvik, kus arvustajad kiidavad eelkõige väga sõbralikku pererahvast, mõnusat õhkkonda ja soodsaid hindu (väike arvustuste arv).'
         },
         {
-          id: 'baeckquem', num: 9,
-          name: 'bäckquem',
-          rating: 'Falstaff ★',
-          category: 'Käsitööpagar & trendikas hommikusöök',
-          tags: ['brunch', 'bakery'],
-          lat: 48.23636, lng: 16.37116,
-          distM: 1037, walkMin: 13,
-          address: 'Jägerstraße 62–64, 1200 Wien',
-          gmapsQuery: 'bäckquem, Jägerstraße 62-64, 1200 Wien',
-          hours: 'Kontrolli 1.01 lahtiolekut Google Mapsist',
-          holidayNote: 'Täpselt 1 km piiril (~13 min otse mööda Jägerstraßet).',
-          highlights: 'Brotocniki käsitööleib, Steiermarki avokaadoleib kõrvitsaseemneõli ja praemunaga, väikeröstikodade kohv, kodused koogid (nt Cookie Cheesecake) ja väga soe atmosfäär.'
+          id: 'anker-heiligenstadt',
+          name: 'Anker & S’Weckerl (U4 Heiligenstadt)',
+          rating: 3.4,
+          reviewCount: 120,
+          reviewLabel: '3.4 ★ · 100+ arvustust (jaamapagar)',
+          extraBadge: '1.01 kindel!',
+          smallSample: false,
+          category: 'Viini ketipagarid transpordisõlmes',
+          tags: ['holiday'],
+          lat: 48.24915, lng: 16.36490,
+          distM: 660, walkMin: 9,
+          address: 'Boschstraße 8 / U4 Heiligenstadt, 1190 Wien',
+          gmapsQuery: 'Anker Heiligenstadt, Boschstraße, 1190 Wien',
+          hours: 'Anker L/P/pühad 07:00–14:00 · S’Weckerl L–P 06:00–18:00',
+          holidayNote: 'Hinne on madalam (kiire jaamateenindus), aga 1. jaanuari riigipühal kõige kindlamalt avatud koht värske saia ja kohvi saamiseks!',
+          dishes: [
+            '🥟 Powidlkolatschen (Viini ploomimoosisaiad)',
+            '🍓 Maasika-vanillitaskud (Erdbeer-Vanille-Tascherl)',
+            '🥖 Värsked Semmel’id, croissantid & vegan saiakesed',
+            '☕ Kohv kaasa (To-Go)'
+          ],
+          summary: 'Tavaline jaamapagar — mitte hubane brunchikoht, kuid riigipüha hommikul (1.01) päästab päeva värskete Viini saiakeste ja kuuma kohviga.'
         }
       ];
+
+      // Bayesian weighted score taking review count into account (prior m=50, C=4.15)
+      function weightedScore(s) {
+        const m = 50;
+        const C = 4.15;
+        return (s.reviewCount / (s.reviewCount + m)) * s.rating + (m / (s.reviewCount + m)) * C;
+      }
 
       // Theme sync
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -557,7 +724,6 @@
         document.getElementById('map').classList.toggle('map-dark-tiles', theme === 'dark');
       }
 
-      // Leaflet Map with official Stadt Wien basemap
       const map = L.map('map', { center: [HOME.lat, HOME.lng], zoom: 15 });
       L.tileLayer('https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png', {
         attribution: '&copy; <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at / Stadt Wien</a>',
@@ -565,7 +731,6 @@
       }).addTo(map);
       applyTheme();
 
-      // 1 km radius circle around Forsthausgasse 11
       const radiusCircle = L.circle([HOME.lat, HOME.lng], {
         radius: 1000,
         color: '#10b981',
@@ -575,7 +740,6 @@
         fillOpacity: 0.06
       }).addTo(map);
 
-      // Home Marker
       L.marker([HOME.lat, HOME.lng], {
         zIndexOffset: 1000,
         icon: L.divIcon({ className: '', html: '<div class="home-pin">🏠</div>', iconSize: [36, 36], iconAnchor: [18, 18] })
@@ -583,7 +747,8 @@
 
       const markersLayer = L.layerGroup().addTo(map);
       let activeFilter = 'all';
-      let selectedId = 'simitchi';
+      let activeSort = 'weighted';
+      let selectedId = 'baeckquem';
 
       function placeUrl(s) {
         return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.gmapsQuery)}`;
@@ -592,49 +757,64 @@
         return `https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lng}&destination=${s.lat},${s.lng}&travelmode=walking`;
       }
 
-      function filteredSpots() {
-        if (activeFilter === 'all') return SPOTS;
-        return SPOTS.filter((s) => s.tags.includes(activeFilter));
+      function getSortedFilteredSpots() {
+        let list = activeFilter === 'all' ? [...SPOTS] : SPOTS.filter((s) => s.tags.includes(activeFilter));
+        if (activeSort === 'weighted') {
+          list.sort((a, b) => weightedScore(b) - weightedScore(a));
+        } else if (activeSort === 'reviews') {
+          list.sort((a, b) => b.reviewCount - a.reviewCount);
+        } else {
+          list.sort((a, b) => a.distM - b.distM);
+        }
+        return list;
       }
 
       function renderAll(panToSelected = false) {
-        const list = filteredSpots();
+        const list = getSortedFilteredSpots();
         markersLayer.clearLayers();
 
-        list.forEach((s) => {
+        list.forEach((s, idx) => {
+          const rank = idx + 1;
           const sel = s.id === selectedId;
           const m = L.marker([s.lat, s.lng], {
             zIndexOffset: sel ? 800 : 400,
             icon: L.divIcon({
               className: '',
-              html: `<div class="bf-pin${sel ? ' is-selected' : ''}">${s.num}</div>`,
+              html: `<div class="bf-pin${sel ? ' is-selected' : ''}">${rank}</div>`,
               iconSize: [30, 30],
               iconAnchor: [15, 15]
             })
           });
-          m.bindTooltip(`${s.num}. ${s.name} (${s.distM} m · ${s.walkMin} min)`, { direction: 'top', offset: [0, -15], className: 'bf-tooltip' });
+          m.bindTooltip(`#${rank} ${s.name} · ${s.reviewLabel} (${s.distM} m)`, { direction: 'top', offset: [0, -15], className: 'bf-tooltip' });
           m.on('click', () => { selectedId = s.id; renderAll(false); });
           m.addTo(markersLayer);
         });
 
-        const cur = list.find((s) => s.id === selectedId) || list[0] || SPOTS[0];
+        const curIdx = list.findIndex((s) => s.id === selectedId);
+        const cur = curIdx >= 0 ? list[curIdx] : list[0];
+        const curRank = curIdx >= 0 ? curIdx + 1 : 1;
         selectedId = cur.id;
 
         if (panToSelected) {
           map.flyTo([cur.lat, cur.lng], 16, { duration: 0.4 });
         }
 
-        // Detail box beneath map
+        const dishChips = (dishes) =>
+          `<div class="dishes-wrap">${dishes.map((d) => `<span class="dish-tag">${d}</span>`).join('')}</div>`;
+
         document.getElementById('detail-box').innerHTML = `
           <div>
             <div class="badges-row">
-              <span class="pill pill-accent">${cur.num}. ${cur.rating}</span>
+              <span class="rating-pill${cur.smallSample ? ' is-small-sample' : ''}">#${curRank} · ${cur.reviewLabel}</span>
+              ${cur.extraBadge ? `<span class="pill pill-accent">${cur.extraBadge}</span>` : ''}
               <span class="pill pill-muted">${cur.distM} m · ~${cur.walkMin} min jalgsi</span>
-              ${cur.tags.includes('holiday') ? '<span class="pill pill-ok">1.01 kindlam valik</span>' : ''}
+              ${cur.tags.includes('holiday') ? '<span class="pill pill-ok">1.01 kindlam</span>' : ''}
             </div>
             <h2>${cur.name}</h2>
             <p class="subtitle" style="margin-bottom:6px">${cur.category} · ${cur.address}</p>
-            <p style="margin:0 0 6px;font-size:13px">${cur.highlights}</p>
+            <div style="font-size:12px;font-weight:700;margin-top:6px">🍽 Millest arvustustes peamiselt räägitakse:</div>
+            ${dishChips(cur.dishes)}
+            <p style="margin:4px 0 6px;font-size:12.5px;color:var(--muted)">${cur.summary}</p>
             <div style="font-size:12px;color:var(--muted)"><strong>Ajad:</strong> ${cur.hours}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>1. jaanuar:</strong> ${cur.holidayNote}</div>
           </div>
@@ -644,22 +824,26 @@
           </div>
         `;
 
-        // List items
         const ul = document.getElementById('spot-list');
         ul.innerHTML = '';
-        list.forEach((s) => {
+        list.forEach((s, idx) => {
+          const rank = idx + 1;
           const li = document.createElement('li');
           li.className = `spot-item${s.id === selectedId ? ' is-selected' : ''}`;
           li.innerHTML = `
-            <div class="bf-pin${s.id === selectedId ? ' is-selected' : ''}" style="flex-shrink:0;box-shadow:none">${s.num}</div>
+            <div class="bf-pin${s.id === selectedId ? ' is-selected' : ''}" style="flex-shrink:0;box-shadow:none">${rank}</div>
             <div style="flex:1;min-width:0">
               <button type="button" class="spot-trigger">
                 <div class="spot-head">
                   <span class="spot-name">${s.name}</span>
                   <span class="spot-dist">${s.distM} m · ${s.walkMin} min</span>
                 </div>
-                <p class="spot-desc">${s.highlights}</p>
-                <div class="spot-meta">${s.rating} · ${s.address}</div>
+                <div class="badges-row" style="margin:4px 0">
+                  <span class="rating-pill${s.smallSample ? ' is-small-sample' : ''}">${s.reviewLabel}</span>
+                  ${s.extraBadge ? `<span class="pill pill-muted" style="font-size:11px;padding:1px 7px">${s.extraBadge}</span>` : ''}
+                </div>
+                <p class="spot-sub">${s.category} · ${s.address}</p>
+                ${dishChips(s.dishes)}
               </button>
               <div class="spot-links">
                 <a href="${placeUrl(s)}" target="_blank" rel="noopener noreferrer" class="link-gmaps">Google Maps ↗</a>
@@ -681,6 +865,11 @@
           document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('is-active', b === btn));
           renderAll(false);
         });
+      });
+
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        activeSort = e.target.value;
+        renderAll(false);
       });
 
       document.getElementById('btn-reset-map').addEventListener('click', () => {
