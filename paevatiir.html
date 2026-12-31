@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Viini kesklinna päevatiir 31.12 — Stephansplatz, kohvikud &amp; salakohad</title>
+  <meta name="description" content="31. detsembri valge aja jalutusring Viini kesklinnas algusega Stephansplatzilt: Pummerini torn, keskaegsed salatänavad, 4 kinnitatult avatud ägedat kohvikut, Prunksaal, Albertina vaade ja sujuv üleminek õhtusöögile." />
+  <meta name="theme-color" content="#78350f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Silvester 2026" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #faf6f1;
+      --surface: #ffffff;
+      --surface-2: #f4ece1;
+      --border: #e3d5c3;
+      --text: #1f1610;
+      --muted: #665344;
+      --brand: #b45309;
+      --brand-bright: #d97706;
+      --brand-fg: #ffffff;
+      --cafe: #92400e;
+      --indoor: #4338ca;
+      --sight: #9f1239;
+      --ok-bg: #dcfce7;
+      --ok-text: #15803d;
+      --warn-bg: #fef3c7;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --shadow: 0 4px 18px rgba(45, 24, 10, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #120e0b;
+      --surface: #1c1612;
+      --surface-2: #271f19;
+      --border: #3d3026;
+      --text: #f7efe6;
+      --muted: #bca796;
+      --brand: #d97706;
+      --brand-bright: #fbbf24;
+      --brand-fg: #1c1208;
+      --cafe: #f59e0b;
+      --indoor: #818cf8;
+      --sight: #fb7185;
+      --ok-bg: #143622;
+      --ok-text: #4ade80;
+      --warn-bg: #3b2608;
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .app-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .app-wrap { padding: 16px 20px; gap: 14px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .site-header {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 960px) {
+      .site-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-amber { background: #b45309; color: #fff; }
+    .pill-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-text); }
+
+    h1 { margin: 4px 0 2px; font-size: clamp(1.15rem, 1rem + 1vw, 1.55rem); line-height: 1.2; }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .header-actions::-webkit-scrollbar { display: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--brand); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-fg);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    /* Golden-Hour Hero */
+    .walk-hero {
+      padding: 16px;
+      background: linear-gradient(135deg, #451a03 0%, #78350f 48%, #9a3412 100%);
+      color: #fff7ed;
+      border-color: #b45309;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 880px) {
+      .walk-hero {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .hero-svg-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 16px;
+      background: rgba(255, 247, 237, 0.12);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    @keyframes steamRise {
+      0%, 100% { transform: translateY(0); opacity: 0.45; }
+      50% { transform: translateY(-4px); opacity: 0.95; }
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .s-steam-1 { animation: steamRise 2.4s ease-in-out infinite; }
+    .s-steam-2 { animation: steamRise 2.4s ease-in-out 0.6s infinite; }
+    .s-steam-3 { animation: steamRise 2.4s ease-in-out 1.2s infinite; }
+    .s-sun { transform-origin: 62px 20px; animation: sunPulse 3.6s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .s-steam-1, .s-steam-2, .s-steam-3, .s-sun { animation: none; }
+    }
+
+    .hero-title { margin: 0 0 4px; font-size: 1.15rem; font-weight: 800; color: #fef3c7; }
+    .hero-text { margin: 0; font-size: 13px; color: #ffedd5; max-width: 68ch; }
+    .hero-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .hero-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(254, 243, 199, 0.3);
+      color: #fef3c7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .btn-hero {
+      background: #fef3c7;
+      color: #451a03;
+      border-color: #fde68a;
+    }
+    .btn-hero:hover { background: #fde68a; }
+    .btn-hero-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff7ed;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Timeline strip */
+    .timeline-strip {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .timeline-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .timeline-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 7px;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .time-chip:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .time-chip.is-cafe { border-color: #d97706; background: var(--warn-bg); color: var(--warn-text); }
+    .time-chip b { color: var(--brand); font-variant-numeric: tabular-nums; }
+    .time-chip.is-cafe b { color: var(--warn-text); }
+
+    /* Controls bar */
+    .controls-bar {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-fg);
+    }
+
+    /* Main split */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 980px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.3fr) minmax(355px, 0.9fr);
+        align-items: start;
+      }
+    }
+
+    .map-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .map-toolbar {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #walk-map {
+      width: 100%;
+      height: 58vh;
+      min-height: 390px;
+      max-height: 640px;
+      z-index: 1;
+    }
+    [data-theme="dark"] .leaflet-tile-pane {
+      filter: invert(0.92) hue-rotate(185deg) brightness(0.92) contrast(0.95);
+    }
+
+    .map-legend {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .leg-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    /* Custom pins */
+    .walk-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .walk-pin.is-cafe { background: #b45309; }
+    .walk-pin.is-top-cafe {
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+      background: #78350f;
+      border: 3px solid #fde047;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .walk-pin.is-sight { background: #9f1239; }
+    .walk-pin.is-indoor { background: #4338ca; }
+    .walk-pin.is-start {
+      width: 34px;
+      height: 34px;
+      font-size: 13px;
+      background: #0f766e;
+      border: 3px solid #99f6e4;
+    }
+    .walk-pin.is-selected { transform: scale(1.22); z-index: 900 !important; }
+    .walk-pin.is-visited { opacity: 0.72; outline: 2.5px solid #22c55e; outline-offset: 1px; }
+
+    .tram-pin {
+      background: #dc2626;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    /* List column */
+    .list-card {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
+    @media (max-width: 979px) {
+      .list-card { max-height: none; }
+    }
+
+    .spot-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .spot-item:hover { border-color: var(--brand); }
+    .spot-item.is-selected {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+      background: var(--surface);
+    }
+    .spot-item.is-cafe-highlight {
+      border-color: #d97706;
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.1), transparent 70%), var(--surface);
+    }
+    .spot-item.is-visited { opacity: 0.78; }
+
+    .spot-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .spot-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .spot-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .spot-num.cat-start { background: #0f766e; }
+    .spot-num.cat-cafe { background: #b45309; }
+    .spot-num.cat-sight { background: #9f1239; }
+    .spot-num.cat-indoor { background: #4338ca; }
+
+    .spot-name { font-weight: 800; font-size: 14.5px; line-height: 1.25; }
+    .spot-sub { font-size: 12px; color: var(--muted); }
+    .spot-desc { font-size: 12.8px; color: var(--text); margin: 0; }
+    .spot-tip {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface);
+      border-left: 3px solid var(--brand);
+      padding: 6px 9px;
+      border-radius: 6px;
+    }
+    .spot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tag-open { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-text); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .tag-cafe { background: #b45309; color: #fff; border-color: #b45309; }
+
+    .spot-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .mini-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--brand); }
+    .mini-btn.is-done {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-text);
+    }
+
+    /* Practical cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 820px) {
+      .info-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .info-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .info-card h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .info-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    .info-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .note-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 12.5px;
+    }
+
+    .leaflet-popup-content { margin: 10px 12px; font-family: inherit; }
+    .popup-title { font-weight: 800; font-size: 14px; margin: 0 0 3px; color: #1f1610; }
+    .popup-sub { font-size: 12px; color: #665344; margin: 0 0 6px; }
+    .popup-tip { font-size: 12px; color: #1f1610; margin: 0 0 8px; line-height: 1.4; }
+    .popup-link {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: #b45309;
+      color: #fff !important;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Header -->
+    <header class="card site-header">
+      <div>
+        <div class="badges-row">
+          <span class="pill pill-amber">☀️ 31.12 päevatiir · Start: Stephansplatz</span>
+          <span id="sunset-pill" class="pill pill-warn">🌇 Päikeseloojang ~16:12</span>
+          <span id="weather-pill" class="pill pill-muted">🌤️ Laadin ilma…</span>
+          <span class="pill pill-ok">✓ Käidud: <span id="visited-count">0</span>/13</span>
+        </div>
+        <h1>☀️ Viini kesklinna päevatiir &amp; ägedad kohvikud (31.12)</h1>
+        <p class="subtitle">
+          Stephansdomist ja keskaegsetest salatänavatest kuni Viini ilusaima barokkraamatukogu, 4 kontrollitult avatud kohviku ja Ooperivaateni — lõpp otse Tramm D juures õhtusöögile!
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a href="./index.html" class="btn">← Silvesterpfad</a>
+        <a href="./hommikusook.html" class="btn">🥐 Hommikusöök</a>
+        <a href="./loomaaed.html" class="btn">🐼 Loomaaed</a>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;origin=Stephansplatz,+1010+Wien&amp;destination=Seilerst%C3%A4tte+30,+1010+Wien&amp;waypoints=Blutgasse,+1010+Wien|Dr.-Ignaz-Seipel-Platz+1,+1010+Wien|Griechengasse+10,+1010+Wien|Hoher+Markt+10,+1010+Wien|Kohlmarkt+14,+1010+Wien|Josefsplatz+1,+1010+Wien|Albertinaplatz+1,+1010+Wien|K%C3%A4rntner+Stra%C3%9Fe+51,+1010+Wien&amp;travelmode=walking" target="_blank" rel="noopener noreferrer" class="btn btn-primary">🗺️ Ring Mapsis ↗</a>
+        <button id="btn-theme" type="button" class="btn" aria-label="Vaheta heledat ja tumedat teemat" title="Vaheta teemat">🌗</button>
+      </div>
+    </header>
+
+    <!-- Golden-Hour Café & Old Town Hero -->
+    <section aria-label="Päevatiiru fookus" class="card walk-hero">
+      <div style="display:flex;gap:14px;align-items:center;flex:1;min-width:0">
+        <div class="hero-svg-box">
+          <svg width="74" height="74" viewBox="0 0 80 80" aria-hidden="true">
+            <!-- Golden sun -->
+            <g class="s-sun">
+              <circle cx="62" cy="20" r="10" fill="#fde047" />
+              <circle cx="62" cy="20" r="14" fill="#fde047" opacity="0.22" />
+            </g>
+            <!-- Stephansdom spire silhouette -->
+            <polygon points="18,64 23,18 28,64" fill="#fef3c7" opacity="0.88" />
+            <rect x="13" y="48" width="20" height="16" rx="2" fill="#fed7aa" opacity="0.75" />
+            <!-- Steaming Viennese Melange cup -->
+            <path class="s-steam-1" d="M44,34 Q42,29 45,25" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" />
+            <path class="s-steam-2" d="M51,33 Q49,27 52,22" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" />
+            <path class="s-steam-3" d="M58,34 Q56,29 59,25" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" />
+            <path d="M38,40 H64 V53 C64,60 58,64 51,64 C44,64 38,60 38,53 Z" fill="#fff7ed" />
+            <path d="M64,43 H68 C71,43 72,46 72,49 C72,53 69,55 64,55" fill="none" stroke="#fff7ed" stroke-width="3.2" stroke-linecap="round" />
+            <ellipse cx="51" cy="40" rx="13" ry="3.2" fill="#d97706" />
+            <rect x="33" y="64" width="36" height="4" rx="2" fill="#fde68a" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h2 class="hero-title">☕ Stephansplatzist Ooperini — 3,4 km parimaid leide (kõik täna 31.12 lahti!)</h2>
+          <p class="hero-text">
+            Alustage <strong>valges Pummerini tornist ja Blutgasse salatänavatest</strong>, haarake keskaegsest aknast vahvlituutus kohv (<em>Fenster Café</em>), astuge maailma ilusaimasse <strong>Prunksaali</strong> raamatukokku (alla 19 a tasuta!) ning maanduge hämaruses <strong>Gerstneri paleekohvikusse</strong> otse Ooperi vastas.
+          </p>
+          <div class="hero-facts">
+            <span class="hero-chip">🚶 ~3,4 km (45–50 min puhast kõndi)</span>
+            <span class="hero-chip">☕ 4 erineva vaibiga kohvikut</span>
+            <span class="hero-chip">🏛️ 5 tasuta pärlit</span>
+            <span class="hero-chip">🚋 Lõpust 6 min Tramm D → Stöckl im Park</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="btn btn-hero" data-jump="gerstner">☕ #1 Kohvik: Gerstner</button>
+        <button type="button" class="btn btn-hero-ghost" data-jump="fenster">🍦 Cornettoccino</button>
+        <button type="button" class="btn btn-hero-ghost" data-jump="prunksaal">📚 Prunksaal</button>
+        <button type="button" class="btn btn-hero-ghost" data-jump="hdm">🎻 Dirigeeri orkestrit</button>
+      </div>
+    </section>
+
+    <!-- Suggested Afternoon Timeline -->
+    <section aria-label="Soovituslik pärastlõuna ajakava" class="card timeline-strip">
+      <div class="timeline-head">
+        <span>🕒 Soovituslik tempo täna (14:30 → 19:30 õhtusöök) — klõpsa, et näha kaardil</span>
+        <span style="font-weight:500;color:var(--muted)">Päike loojub 16:12 · 24h piletid aeguvad 18:30!</span>
+      </div>
+      <div class="timeline-pills">
+        <button type="button" class="time-chip" data-jump="stephansdom"><b>14:30</b> ⛪ Stephansdom &amp; Pummerin</button>
+        <button type="button" class="time-chip" data-jump="blutgasse"><b>15:00</b> 🏰 Blutgasse</button>
+        <button type="button" class="time-chip" data-jump="jesuitenkirche"><b>15:15</b> 🎨 3D-kuppel</button>
+        <button type="button" class="time-chip is-cafe" data-jump="fenster"><b>15:30</b> 🍦 Fenster Café</button>
+        <button type="button" class="time-chip" data-jump="ankeruhr"><b>15:45</b> 🕰️ Ankeruhr &amp; Peterskirche</button>
+        <button type="button" class="time-chip is-cafe" data-jump="demel"><b>16:05</b> 🥞 Demel &amp; Grabeni tuled</button>
+        <button type="button" class="time-chip" data-jump="prunksaal"><b>16:25</b> 📚 Prunksaal (kuni 18:00)</button>
+        <button type="button" class="time-chip" data-jump="albertina"><b>17:15</b> 🌆 Albertina vaade</button>
+        <button type="button" class="time-chip is-cafe" data-jump="gerstner"><b>17:30</b> ☕ Gerstner Paleekohvik</button>
+        <button type="button" class="time-chip" data-jump="hdm"><b>Boonus</b> 🎻 Haus der Musik (kuni 22:00)</button>
+      </div>
+    </section>
+
+    <!-- Filter Controls -->
+    <div class="card controls-bar">
+      <nav aria-label="Kohtade kategooriad" class="filter-row">
+        <button type="button" class="chip is-active" data-filter="all">Kõik peatused (13)</button>
+        <button type="button" class="chip" data-filter="cafe">☕ Ägedad kohvikud (4)</button>
+        <button type="button" class="chip" data-filter="sight">🏛️ Vanalinn &amp; vaated (6)</button>
+        <button type="button" class="chip" data-filter="indoor">🎟️ Sisetegevused (3)</button>
+        <button type="button" class="chip" data-filter="free">🆓 Tasuta (5)</button>
+      </nav>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" id="btn-locate" class="btn">🎯 Kus ma olen?</button>
+        <button type="button" id="btn-reset-map" class="btn">🗺️ Kogu ring</button>
+      </div>
+    </div>
+
+    <!-- Main Map + List Split -->
+    <main class="main-grid">
+      <section class="card map-card" aria-label="Viini kesklinna päevatiiru kaart">
+        <div class="map-toolbar">
+          <span><strong>Stadt Wien (basemap.at)</strong> · Numbrid 1–13 näitavad sujuvat jalutusjärjekorda</span>
+          <span id="gps-status">GPS: ootel</span>
+        </div>
+        <div id="walk-map"></div>
+        <div class="map-legend">
+          <span><span class="leg-dot" style="background:#0f766e"></span>Start (Stephansplatz)</span>
+          <span><span class="leg-dot" style="background:#b45309"></span>Äge kohvik</span>
+          <span><span class="leg-dot" style="background:#9f1239"></span>Vanalinn / vaade</span>
+          <span><span class="leg-dot" style="background:#4338ca"></span>Sisetegevus (soe)</span>
+          <span><span class="leg-dot" style="background:#dc2626"></span>Tramm D → Stöckl im Park</span>
+        </div>
+      </section>
+
+      <section class="card list-card" id="spot-list" aria-label="Peatuste nimekiri"></section>
+    </main>
+
+    <!-- Practical Bottom Cards -->
+    <section class="info-grid" aria-label="Praktiline info tänaseks">
+      <article class="card info-card">
+        <h2>☕ Kohvikute spikker — vali tuju järgi</h2>
+        <ul>
+          <li><strong>Gerstner (Palais Todesco, #12):</strong> <em>#1 istumise soovitus!</em> 1. korrusel vaade Viini Riigiooperile (kuni <strong>22:00</strong>), 2. korrusel freskodega keiserlik paleesaal (kuni <strong>20:00</strong>).</li>
+          <li><strong>Fenster Café (#5):</strong> Kiire ja ülilõbus tänavakohv keskaegses Griechengasses — proovige šokolaadiga kaetud vahvlituutus <strong>Cornettoccinot</strong> (kuni <strong>20:00</strong>).</li>
+          <li><strong>Kaffee Alt Wien (#4):</strong> Ehtne 1922. a boheemlaslik Viini kohvik, hämar ja hubane, plakatid seintel, kuulus guljašš ja õunastruudel (<strong>kinnitatult 10:00–04:00!</strong>).</li>
+          <li><strong>Café Demel (#8):</strong> Kuulus <em>to-go</em> <strong>Kaiserschmarrni aken</strong> ploomikompotiga (~9,50 €, kuni 19:00). <em>Varuvariant lähedal:</em> <strong>Kleines Café</strong> (Franziskanerplatz 3) või <strong>Café Decentral</strong> (Freyung 3, kuni 22:00).</li>
+        </ul>
+      </article>
+
+      <article class="card info-card">
+        <h2>🌇 Valguse &amp; rahvamassi nipp (31.12)</h2>
+        <ul>
+          <li><strong>Päike loojub täna ~16:12</strong>, sinine tund kestab ~16:45-ni. Tee <strong>Stephansdomi torn, Blutgasse, Griechengasse ja Ankeruhr valges</strong> enne 16:00.</li>
+          <li><strong>Kl 16:00 paiku süttivad tuled:</strong> Grabeni hiiglaslikud kristall-lühtrid ja Riigiooperi fassaad Albertina terrassilt on just hämaruses kõige maagilisemad.</li>
+          <li><strong>Soe sisepeatus pimedaks ajaks:</strong> <strong>Prunksaal</strong> on avatud kuni <strong>18:00</strong> (alla 19 a tasuta!), <strong>Museum der Illusionen</strong> kuni <strong>18:00</strong> ja <strong>Haus der Musik</strong> kuni <strong>22:00</strong>.</li>
+          <li><strong>Uisuväljakud täna:</strong> Rathausplatz on suletud ja WEV sulgeb kl 15:00 — need jäid ilusti vahele.</li>
+        </ul>
+      </article>
+
+      <article class="card info-card">
+        <h2>🍽️ Sujuv üleminek õhtusöögile (19:30)</h2>
+        <ul>
+          <li><strong>Õhtusöök:</strong> <strong>Stöckl im Park</strong> (Prinz-Eugen-Straße 25, 19:30–21:30, 4 kohta).</li>
+          <li><strong>Otseühendus ringi lõpust:</strong> Nii <strong>Gerstneri (#12)</strong> eest (<em>Oper, Karlsplatz</em>) kui <strong>Haus der Musiku (#13)</strong> juurest (<em>Schwarzenbergplatz</em>) läheb <strong>Tramm D</strong> otse <strong>Schloss Belvedere</strong> peatusesse (~6 min sõitu + 2 min kõndi).</li>
+        </ul>
+        <div class="note-box">
+          <strong>🎫 Piletite meeldetuletus kl 18:30!</strong> Praegused 4 × 24h Wiener Linieni piletid aeguvad täna kl <strong>18:30</strong>. Ostke uued 24h piletid WienMobilist kl 18:30–18:45 — need katavad nii tänase õhtusöögi, Silvesterpfadi, öise kojumineku kui ka <strong>homse loomaaia edasi-tagasi sõidu!</strong>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const SPOTS = [
+      {
+        id: 'stephansdom',
+        num: 1,
+        name: 'Stephansdom & Pummerini torn',
+        subtitle: 'START · Stephansplatz 3',
+        category: 'sight',
+        isStart: true,
+        free: false,
+        lat: 48.20849,
+        lon: 16.37313,
+        walkFromPrev: 'Alguspunkt (U1/U3 Stephansplatz)',
+        hours31: '🟡 Päeval avatud (~09–19; õhtupoole piirangud)',
+        hoursTone: 'warn',
+        price: 'Kirik tasuta · Nordturm lift 8 € · Südturm 6,50–8 €',
+        desc: 'Alustage päevavalges otse südaöö kangelase juurest! Liftiga põhjatornis (Nordturm) pääseb nägema 20-tonnist Pummerini kella, mida täna südaööl kuulete, või ronige 343 trepiastet lõunatorni (Südturm) 136 m vaateplatvormile.',
+        tip: 'Tehke torn kohe esimesena valges ära — Silvesterpfadi tõttu võib õhtupoole tornipääs varem sulguda (ja U-Bahn Stephansplatz ei peatu alates ~21:00).'
+      },
+      {
+        id: 'blutgasse',
+        num: 2,
+        name: 'Blutgasse & Mozarti salakvartal',
+        subtitle: 'Blutgasse & Domgasse 5',
+        category: 'sight',
+        free: true,
+        lat: 48.20774,
+        lon: 16.37428,
+        walkFromPrev: '2 min kõndi (160 m)',
+        hours31: '🟢 Avatud 24/7 (vabaõhu)',
+        hoursTone: 'open',
+        price: 'Tasuta',
+        desc: 'Kohe Stephansdomi taga kaob peatänava melu hetkega: kitsad keskaegsed munakivitänavad, maalilised sisehoovid (Fähnrichshof) ja kollane maja Domgasse 5, kus Mozart kirjutas "Figaro pulma".',
+        tip: 'Astuge kindlasti Blutgasse 3 kangialusest sisehoovi — üks Viini fotogeenilisemaid peidetud nurki! Kohe lähedal Franziskanerplatz 3 asub ka imetilluke kultuslik Kleines Café.'
+      },
+      {
+        id: 'jesuitenkirche',
+        num: 3,
+        name: 'Jesuitenkirche (3D-kupli illusioon)',
+        subtitle: 'Dr.-Ignaz-Seipel-Platz 1',
+        category: 'sight',
+        free: true,
+        lat: 48.20885,
+        lon: 16.37768,
+        walkFromPrev: '4 min kõndi (300 m)',
+        hours31: '🟢 Päeval avatud (kl 18 missa, kl 22 tasuta orel)',
+        hoursTone: 'open',
+        price: 'Tasuta',
+        desc: 'Väljast tagasihoidlik kirik peidab endas Viini parimat optilist trikki: vaadake üles lakke — võimas barokkuppel on tegelikult täiesti LAME lagi, mille Andrea Pozzo maalis 1703. aastal 3D-illusioonina!',
+        tip: 'Seiske keskmise vahekäigu tähistatud punktile ja vaadake üles, seejärel kõndige 5 sammu edasi — näete, kuidas "kuppel" silme all viltu vajub!'
+      },
+      {
+        id: 'altwien',
+        num: 4,
+        name: 'Kaffee Alt Wien',
+        subtitle: '☕ Boheemlaslik kultuskohvik · Bäckerstraße 9',
+        category: 'cafe',
+        free: false,
+        lat: 48.20917,
+        lon: 16.37612,
+        walkFromPrev: '2 min kõndi (150 m)',
+        hours31: '🟢 31.12 kinnitatult 10:00–04:00!',
+        hoursTone: 'open',
+        price: 'Melange ~5 € · Struudel ~6 € · Guljašš ~14 €',
+        desc: '1922. aastast tegutsev ehe, veidi suitsune-boheemlaslik Viini kohvik, kus seinad on laeni täis kultuuriplakateid. Turismilõksust kaugel — siin käivad kohalikud nii pärastlõunakohvil kui südaöisel guljašil.',
+        tip: 'Kindel valik, kui tahate kohe sooja istuma minna ilma uhke järjekorrata. Väga hea õunastruudel, Einspänner ja kuulus Viini guljašš.'
+      },
+      {
+        id: 'fenster',
+        num: 5,
+        name: 'Fenster Café & Griechengasse',
+        subtitle: '☕ Kuulus vahvlikohvi-aken · Griechengasse 10',
+        category: 'cafe',
+        free: false,
+        lat: 48.21095,
+        lon: 16.37711,
+        walkFromPrev: '3 min kõndi (240 m)',
+        hours31: '🟢 Iga päev 08:00–20:00 (kaasaost)',
+        hoursTone: 'open',
+        price: 'Cornettoccino ~9–10 € · Specialty kohv ~4–6 €',
+        desc: 'Tilluke specialty-kohvi aken Viini ühes vanimas munakivitänavas (kohe 1447. a Griechenbeisli kõrval). Kuulus üle maailma oma Cornettoccino poolest — cappuccino serveeritakse paksu tumeda šokolaadiga kaetud krõbedas vahvlituutus!',
+        tip: 'Haarake siit kuum Cornettoccino või Marshmaccino jalutuskäigule kaasa ja piiluge kõrvalmaja Griechenbeisli keskaegseid nurki.'
+      },
+      {
+        id: 'ankeruhr',
+        num: 6,
+        name: 'Ankeruhr (juugend-muusikakell)',
+        subtitle: 'Hoher Markt 10–11',
+        category: 'sight',
+        free: true,
+        lat: 48.21076,
+        lon: 16.37368,
+        walkFromPrev: '4 min kõndi (280 m)',
+        hours31: '🟢 Avatud 24/7 (vabaõhu)',
+        hoursTone: 'open',
+        price: 'Tasuta',
+        desc: '1914. aastal ehitatud kullatud juugendstiilis sild-kell kahe maja vahel. Igal täistunnil (nt 15:00, 16:00, 17:00) libiseb ajalooline tegelane (Marcus Aurelius, Maria Theresia, Haydn jt) orelimuusika saatel üle silla.',
+        tip: 'Sattuge siia 2–3 minutit enne täistundi! Hoher Markt on ühtlasi vana Rooma Vindobona laagri keskpunkt.'
+      },
+      {
+        id: 'peterskirche',
+        num: 7,
+        name: 'Peterskirche & Grabeni lühtrid',
+        subtitle: 'Petersplatz 6 / Graben',
+        category: 'sight',
+        free: true,
+        lat: 48.20944,
+        lon: 16.37001,
+        walkFromPrev: '4 min kõndi (330 m)',
+        hours31: '🟢 Päeval avatud (õhtul kl 19 kontsert)',
+        hoursTone: 'open',
+        price: 'Tasuta',
+        desc: 'Peidetud kitsasse väljakusse otse Grabeni kõrvale — Viini üks külluslikumaid kuldseid barokkkirikuid (sissepääs tasuta). Välja astudes tervitab teid Grabeni kuulus Katkusammas ja pea kohal rippuvad hiiglaslikud kristall-lühtrid.',
+        tip: 'Kui kellaaeg läheneb ~16:00-le, süttivad Grabeni ja Kohlmarkti pühadelühtrid — täiuslik talvine Viini pilt!'
+      },
+      {
+        id: 'demel',
+        num: 8,
+        name: 'Café Demel (Kaiserschmarrni aken)',
+        subtitle: '☕ Keiserlik kondiiter (1786) · Kohlmarkt 14',
+        category: 'cafe',
+        free: false,
+        lat: 48.20861,
+        lon: 16.36721,
+        walkFromPrev: '3 min kõndi (240 m)',
+        hours31: '🟢 10:00–19:00 (31.12 võib veidi varem lõpetada)',
+        hoursTone: 'open',
+        price: 'Kaiserschmarrn to-go ~9,50 €',
+        desc: 'Endine Habsburgi õukonna kondiiter, mille akendest näeb kondiitreid otse töös. Sisesaali võib olla pikk järjekord, aga tänavalt saab kohe kaasa osta kuuma, koheva Kaiserschmarrni ploomikompotiga!',
+        tip: 'Jagage nelja peale 1–2 portsjonit kuuma Kaiserschmarrni, et õhtusöögiks ruumi jääks! (Kui tahate lähedal istuda, on 3 min kaugusel Freyung 3-s Café Decentral avatud kl 22-ni.)'
+      },
+      {
+        id: 'illusionen',
+        num: 9,
+        name: 'Museum der Illusionen',
+        subtitle: '🎟️ Valikuline lõbus sisepeatus · Wallnerstraße 4',
+        category: 'indoor',
+        free: false,
+        lat: 48.20967,
+        lon: 16.36736,
+        walkFromPrev: '2 min kõndi (130 m)',
+        hours31: '🟡 31.12 kinnitatult 10:00–18:00 (viim. sissepääs ~17:00)',
+        hoursTone: 'warn',
+        price: '19 € täisk. · 14 € noor (5–17) · 16 € soodus',
+        desc: 'Vahva ja mänguline vahepala kõigile vanustele: tagurpidi tuba, Ames’i tuba (kus üks inimene tundub hiiglasena), pöörlev Vortex-tunnel ja hologrammid. Kestab mõnusalt 45–60 min.',
+        tip: 'Hea variant, kui ilm kisub jahedaks või tahate enne pimedat midagi aktiivset ja naljakat pildistada.'
+      },
+      {
+        id: 'prunksaal',
+        num: 10,
+        name: 'Prunksaal (Austria Rahvusraamatukogu)',
+        subtitle: '🎟️ Maailma ilusaim barokksaal · Josefsplatz 1',
+        category: 'indoor',
+        free: false,
+        lat: 48.20605,
+        lon: 16.36635,
+        walkFromPrev: '6 min kõndi läbi Hofburgi (450 m)',
+        hours31: '🟡 31.12 kinnitatult 09:00–18:00',
+        hoursTone: 'warn',
+        price: '12 € täisk. · 10 € soodus · Alla 19 a TASUTA!',
+        desc: 'Tõeline vau-elamus! 77 meetrit pikk ja 30 meetrit kõrge freskodega keiserlik barokkraamatukogu, kus seisab üle 200 000 nahkköites ajaloolise raamatu ja hiiglaslikud Veneetsia gloobused.',
+        tip: 'Kõndige Demelist läbi Michaelerplatzi ja Hofburgi sisehoovi (In der Burg) otse Josefsplatzile. Planeerige siia 35–45 min enne kl 18:00 sulgemist!'
+      },
+      {
+        id: 'albertina',
+        num: 11,
+        name: 'Albertina terrass (Bastei) & Burggarten',
+        subtitle: '🌆 Parim tasuta Ooperivaade · Albertinaplatz 1',
+        category: 'sight',
+        free: true,
+        lat: 48.20464,
+        lon: 16.36826,
+        walkFromPrev: '3 min kõndi (240 m)',
+        hours31: '🟢 Avatud 24/7 (tasuta terrass)',
+        hoursTone: 'open',
+        price: 'Tasuta',
+        desc: 'Sõitke Albertina eskalaatoriga kõrgele vanale linnamüürile — siit avaneb Viini ikoonilisim panoraamvaade valgustatud Viini Riigiooperile ja Kärntner Straßele. Kohe selja taga Burggartenis seisab kuulus Mozarti ausammas.',
+        tip: 'Kuldse tunni ja hämaruse (16:15–17:30) parim fotokoht kogu kesklinnas! Kõrval olev Palmenhaus on täna õhtul suletud galaks, aga väljast klaaskasvuhoone on äge.'
+      },
+      {
+        id: 'gerstner',
+        num: 12,
+        name: 'Gerstner K.u.K. Hofzuckerbäcker',
+        subtitle: '☕ #1 KOHVIKU SOOVITUS · Palais Todesco, Kärntner Str. 51',
+        category: 'cafe',
+        isTopCafe: true,
+        free: false,
+        lat: 48.20320,
+        lon: 16.37031,
+        walkFromPrev: '3 min kõndi (220 m)',
+        hours31: '🟢 31.12 kinnitatult: 1.k 10–22 · 2.k 08–20 · Pood 08–22',
+        hoursTone: 'open',
+        price: 'Kohv ~5,50–7 € · Tordid ~6,50–9 €',
+        desc: 'Kui valite täna ühe tõeliselt ägeda ja piduliku kohviku, siis see! 1847. a keiserlik kondiiter asub suursuguses Palais Todescos: 1. korruse Café-Barist avaneb otsevaade Riigiooperile, 2. korrusel istute freskode, lühtrite ja marmorsammaste all.',
+        tip: 'Proovige Klimti torti, õunastruudlit või kuuma šokolaadi vahukoorega! Otse maja ees (Oper, Karlsplatz) peatub Tramm D, mis viib teid 6 minutiga Stöckl im Parki.'
+      },
+      {
+        id: 'hdm',
+        num: 13,
+        name: 'Haus der Musik (Dirigeeri Filharmoonikuid!)',
+        subtitle: '🎟️ Interaktiivne helimuuseum · Seilerstätte 30',
+        category: 'indoor',
+        free: false,
+        lat: 48.20385,
+        lon: 16.37308,
+        walkFromPrev: '4 min kõndi Gerstnerist (270 m)',
+        hours31: '🟢 31.12 avatud 10:00–22:00 (viim. sissepääs 21:00)',
+        hoursTone: 'open',
+        price: '19 € täisk. · 15 € soodus · 8 € laps (<12)',
+        desc: 'Ülilahe moodne muusikamuuseum, mille tipphetk on "Virtueller Dirigent" — haarad päris taktikepi ja dirigeerid suurel ekraanil Viini Filharmoonikuid (sh Doonau valssi!). Kui tempo läheb metsa, panevad muusikud pillid käest ja teevad märkuse.',
+        tip: 'Suurepärane soojendus enne südaöist valssi ja homset uusaastakontserti! Siit 3 min jalutuskäigu kaugusel Schwarzenbergplatzil peatub samuti Tramm D.'
+      }
+    ];
+
+    const TRAM_D_STOP = { lat: 48.20270, lon: 16.37018 };
+    const STORAGE_KEY = 'vienna-paevatiir-visited-v1';
+
+    let visited = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let activeFilter = 'all';
+    let selectedId = 'gerstner';
+    let markers = {};
+    let userMarker = null;
+
+    // Theme handling (synced with main site)
+    const savedTheme = localStorage.getItem('silvester-theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      localStorage.setItem('silvester-theme', isDark ? 'light' : 'dark');
+    });
+
+    // Dynamic Vienna sunset / daylight indicator
+    function updateSunsetPill() {
+      const pill = document.getElementById('sunset-pill');
+      const now = new Date();
+      const viennaParts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Vienna',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(now).reduce((acc, p) => { acc[p.type] = p.value; return acc; }, {});
+      const h = parseInt(viennaParts.hour, 10);
+      const m = parseInt(viennaParts.minute, 10);
+      const nowMin = h * 60 + m;
+      const sunsetMin = 16 * 60 + 12; // 16:12 CET on Dec 31
+      const isDec31 = viennaParts.month === '12' && viennaParts.day === '31';
+
+      if (isDec31 && nowMin < sunsetMin) {
+        const diff = sunsetMin - nowMin;
+        const dh = Math.floor(diff / 60);
+        const dm = diff % 60;
+        pill.textContent = `☀️ Loojang kl 16:12 (valget ${dh > 0 ? dh + ' h ' : ''}${dm} min)`;
+      } else if (isDec31 && nowMin < 17 * 60) {
+        pill.textContent = '🌆 Kuldne tund · Grabeni tuled süttivad!';
+      } else {
+        pill.textContent = '🌇 Päikeseloojang 31.12 kl 16:12';
+      }
+    }
+    updateSunsetPill();
+    setInterval(updateSunsetPill, 60000);
+
+    // Live Vienna weather
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=48.2085&longitude=16.3731&current=temperature_2m,weather_code&hourly=precipitation_probability&timezone=Europe%2FVienna&forecast_days=1')
+      .then((r) => r.json())
+      .then((d) => {
+        const t = Math.round(d.current.temperature_2m);
+        const code = d.current.weather_code;
+        const icon = code === 0 ? '☀️' : code <= 3 ? '⛅' : code <= 48 ? '🌫️' : code <= 67 ? '🌧️' : '❄️';
+        document.getElementById('weather-pill').textContent = `${icon} Viin praegu: ${t} °C`;
+      })
+      .catch(() => {
+        document.getElementById('weather-pill').textContent = '🌤️ Viin 31.12: jahe & karge';
+      });
+
+    // Map init with official Stadt Wien (basemap.at) tiles
+    const map = L.map('walk-map', { zoomControl: true }).setView([48.2072, 16.3718], 15);
+    L.tileLayer('https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at / Stadt Wien</a>'
+    }).addTo(map);
+
+    // Walking route polyline (1 -> 13)
+    const routeCoords = SPOTS.map((s) => [s.lat, s.lon]);
+    const routeLine = L.polyline(routeCoords, {
+      color: '#d97706',
+      weight: 4,
+      opacity: 0.78,
+      dashArray: '8 7'
+    }).addTo(map);
+
+    // Tram D finish-line marker
+    L.marker([TRAM_D_STOP.lat, TRAM_D_STOP.lon], {
+      icon: L.divIcon({
+        className: '',
+        html: '<div class="tram-pin">🚋 Tramm D → Stöckl im Park (6 min)</div>',
+        iconSize: [210, 26],
+        iconAnchor: [105, 13]
+      })
+    }).addTo(map).bindPopup(
+      '<div class="popup-title">🚋 Oper, Karlsplatz — Tramm D</div>' +
+      '<div class="popup-sub">Kärntner Ring 1 · otse Gerstneri ees</div>' +
+      '<div class="popup-tip">Sõidab 6 minutiga peatusesse <strong>Schloss Belvedere</strong> (2 min kõndi <strong>Stöckl im Parki</strong>, õhtusöök kl 19:30). Ära unusta kl 18:30 uusi 24h pileteid!</div>' +
+      '<a class="popup-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;origin=48.20270,16.37018&amp;destination=48.19247,16.37907&amp;travelmode=transit">Suund Stöckl im Parki ↗</a>'
+    );
+
+    function makePinIcon(spot) {
+      const cls = ['walk-pin'];
+      if (spot.isStart) cls.push('is-start');
+      else if (spot.isTopCafe) cls.push('is-top-cafe');
+      else if (spot.category === 'cafe') cls.push('is-cafe');
+      else if (spot.category === 'indoor') cls.push('is-indoor');
+      else cls.push('is-sight');
+
+      if (spot.id === selectedId) cls.push('is-selected');
+      if (visited.has(spot.id)) cls.push('is-visited');
+
+      const size = spot.isTopCafe ? 36 : spot.isStart ? 34 : 30;
+      const label = spot.isTopCafe ? '☕' : spot.num;
+      return L.divIcon({
+        className: '',
+        html: `<div class="${cls.join(' ')}">${label}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -size / 2]
+      });
+    }
+
+    function gmapsWalkUrl(spot) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lon}&travelmode=walking`;
+    }
+
+    function buildPopup(spot) {
+      return (
+        `<div class="popup-title">${spot.num}. ${spot.name}</div>` +
+        `<div class="popup-sub">${spot.subtitle} · ${spot.price}</div>` +
+        `<div class="popup-tip"><strong>${spot.hours31}</strong><br/>${spot.tip}</div>` +
+        `<a class="popup-link" target="_blank" rel="noopener noreferrer" href="${gmapsWalkUrl(spot)}">🚶 Kõnni Google Mapsis ↗</a>`
+      );
+    }
+
+    function matchesFilter(spot) {
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'free') return !!spot.free;
+      return spot.category === activeFilter;
+    }
+
+    function renderMarkers() {
+      Object.values(markers).forEach((m) => map.removeLayer(m));
+      markers = {};
+      SPOTS.forEach((spot) => {
+        if (!matchesFilter(spot)) return;
+        const m = L.marker([spot.lat, spot.lon], { icon: makePinIcon(spot), zIndexOffset: spot.isTopCafe ? 400 : spot.isStart ? 300 : 100 })
+          .addTo(map)
+          .bindPopup(buildPopup(spot));
+        m.on('click', () => selectSpot(spot.id, false));
+        markers[spot.id] = m;
+      });
+    }
+
+    function renderList() {
+      const container = document.getElementById('spot-list');
+      const filtered = SPOTS.filter(matchesFilter);
+      container.innerHTML = filtered.map((spot) => {
+        const isSel = spot.id === selectedId;
+        const isDone = visited.has(spot.id);
+        const catClass = spot.isStart ? 'cat-start' : `cat-${spot.category}`;
+        const cardClasses = ['spot-item'];
+        if (isSel) cardClasses.push('is-selected');
+        if (spot.isTopCafe) cardClasses.push('is-cafe-highlight');
+        if (isDone) cardClasses.push('is-visited');
+
+        return `
+          <article class="${cardClasses.join(' ')}" data-id="${spot.id}">
+            <div class="spot-top">
+              <div class="spot-title-row">
+                <span class="spot-num ${catClass}">${spot.num}</span>
+                <div>
+                  <div class="spot-name">${spot.name}</div>
+                  <div class="spot-sub">${spot.subtitle}</div>
+                </div>
+              </div>
+              ${spot.isTopCafe ? '<span class="tag tag-cafe">⭐ #1 Kohvik</span>' : ''}
+            </div>
+            <div class="spot-meta">
+              <span class="tag ${spot.hoursTone === 'open' ? 'tag-open' : 'tag-warn'}">${spot.hours31}</span>
+              <span class="tag">🚶 ${spot.walkFromPrev}</span>
+              <span class="tag">${spot.free ? '🆓 Tasuta' : '💶 ' + spot.price}</span>
+            </div>
+            <p class="spot-desc">${spot.desc}</p>
+            <div class="spot-tip"><strong>💡 Nipp:</strong> ${spot.tip}</div>
+            <div class="spot-footer">
+              <a class="mini-btn" href="${gmapsWalkUrl(spot)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🗺️ Suunad ↗</a>
+              <button type="button" class="mini-btn ${isDone ? 'is-done' : ''}" data-toggle-done="${spot.id}">
+                ${isDone ? '✓ Käidud' : '○ Märgi käiduks'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.spot-item').forEach((el) => {
+        el.addEventListener('click', () => selectSpot(el.dataset.id, true));
+      });
+      container.querySelectorAll('[data-toggle-done]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleDone;
+          if (visited.has(id)) visited.delete(id);
+          else visited.add(id);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...visited]));
+          updateVisitedCount();
+          renderMarkers();
+          renderList();
+        });
+      });
+    }
+
+    function updateVisitedCount() {
+      document.getElementById('visited-count').textContent = String(visited.size);
+    }
+
+    function selectSpot(id, openPopup = true) {
+      selectedId = id;
+      const spot = SPOTS.find((s) => s.id === id);
+      if (!spot) return;
+
+      // If current filter hides the spot, switch to all
+      if (!matchesFilter(spot)) {
+        activeFilter = 'all';
+        document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c.dataset.filter === 'all'));
+      }
+
+      renderMarkers();
+      renderList();
+
+      map.flyTo([spot.lat, spot.lon], 16.5, { duration: 0.45 });
+      if (openPopup && markers[id]) {
+        markers[id].openPopup();
+      }
+      const card = document.querySelector(`.spot-item[data-id="${id}"]`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Filters
+    document.querySelectorAll('.chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c === btn));
+        renderMarkers();
+        renderList();
+        const pts = SPOTS.filter(matchesFilter).map((s) => [s.lat, s.lon]);
+        if (pts.length > 1) map.fitBounds(pts, { padding: [36, 36] });
+      });
+    });
+
+    // Quick jumps & timeline chips
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => selectSpot(btn.dataset.jump, true));
+    });
+
+    // Reset map bounds
+    document.getElementById('btn-reset-map').addEventListener('click', () => {
+      map.fitBounds(routeLine.getBounds(), { padding: [32, 32] });
+    });
+
+    // GPS locate
+    document.getElementById('btn-locate').addEventListener('click', () => {
+      const status = document.getElementById('gps-status');
+      if (!navigator.geolocation) {
+        status.textContent = 'GPS ei ole toetatud';
+        return;
+      }
+      status.textContent = 'GPS: otsin asukohta…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          status.textContent = `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+          if (userMarker) map.removeLayer(userMarker);
+          userMarker = L.circleMarker([latitude, longitude], {
+            radius: 9,
+            color: '#fff',
+            weight: 3,
+            fillColor: '#2563eb',
+            fillOpacity: 1
+          }).addTo(map).bindPopup('📍 Sinu praegune asukoht');
+          map.flyTo([latitude, longitude], 16, { duration: 0.5 });
+        },
+        () => {
+          status.textContent = 'GPS: luba puudub';
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    // Initial render
+    updateVisitedCount();
+    renderMarkers();
+    renderList();
+    map.fitBounds(routeLine.getBounds(), { padding: [34, 34] });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,8 +1,9 @@
-const SHELL_CACHE = 'silvester-shell-v5';
+const SHELL_CACHE = 'silvester-shell-v6';
 const TILE_CACHE = 'silvester-tiles-v1';
 const SHELL_URLS = [
   './',
   './index.html',
+  './paevatiir.html',
   './hommikusook.html',
   './loomaaed.html',
   './manifest.webmanifest',
@@ -43,6 +44,8 @@ self.addEventListener('fetch', (event) => {
       ? './hommikusook.html'
       : url.pathname.endsWith('loomaaed.html')
       ? './loomaaed.html'
+      : url.pathname.endsWith('paevatiir.html')
+      ? './paevatiir.html'
       : './index.html';
     event.respondWith(
       fetch(req)
