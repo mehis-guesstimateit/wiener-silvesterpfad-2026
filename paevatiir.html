@@ -1061,13 +1061,13 @@
       dashArray: '8 7'
     }).addTo(map);
 
-    // Tram D finish-line marker
+    // Tram D finish-line marker (anchored slightly below so it never covers #12 Gerstner pin)
     L.marker([TRAM_D_STOP.lat, TRAM_D_STOP.lon], {
       icon: L.divIcon({
         className: '',
-        html: '<div class="tram-pin">🚋 Tramm D → Stöckl im Park (6 min)</div>',
-        iconSize: [210, 26],
-        iconAnchor: [105, 13]
+        html: '<div class="tram-pin">🚋 Tramm D → Stöckl (6 min)</div>',
+        iconSize: [184, 24],
+        iconAnchor: [92, -10]
       })
     }).addTo(map).bindPopup(
       '<div class="popup-title">🚋 Oper, Karlsplatz — Tramm D</div>' +
