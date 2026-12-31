@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hommikusöögikohad — Forsthausgasse 11 (1 km raadius)</title>
+  <meta name="description" content="Parimad hommikusöögikohad, pagariärid ja brunch-kohvikud 1 km raadiuses aadressist Forsthausgasse 11, 1200 Wien koos Google Mapsi ja jalgsi kaugustega." />
+  <meta name="theme-color" content="#5d255f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Silvester 2026" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f4f8;
+      --surface: #ffffff;
+      --surface-2: #f1ecf5;
+      --border: #ddd3e5;
+      --text: #1c1224;
+      --muted: #5c4d69;
+      --brand: #6d2870;
+      --brand-bright: #c026d3;
+      --brand-fg: #ffffff;
+      --accent: #d97706;
+      --link: #86198f;
+      --warn-bg: #fef3c7;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #15803d;
+      --shadow: 0 4px 18px rgba(34, 12, 46, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #110d16;
+      --surface: #1b1523;
+      --surface-2: #261e31;
+      --border: #3a2e4a;
+      --text: #f5effa;
+      --muted: #b8a8c7;
+      --brand: #a21caf;
+      --brand-bright: #d946ef;
+      --brand-fg: #ffffff;
+      --accent: #f59e0b;
+      --link: #f0abfc;
+      --warn-bg: #3b2608;
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --ok-bg: #143622;
+      --ok-text: #4ade80;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .app-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .app-wrap { padding: 16px 20px; gap: 14px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .site-header {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 900px) {
+      .site-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-home { background: #059669; color: #fff; }
+    .pill-accent { background: var(--accent); color: #1f1300; }
+    .pill-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-text); }
+
+    h1 {
+      margin: 4px 0 2px;
+      font-size: clamp(1.15rem, 1rem + 1vw, 1.55rem);
+      line-height: 1.2;
+    }
+
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .header-actions::-webkit-scrollbar { display: none; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; min-height: 32px; border-radius: 8px; }
+
+    /* Holiday Alert Banner */
+    .holiday-note {
+      padding: 10px 14px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      font-size: 12.5px;
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .main-grid { grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr); }
+    }
+
+    .map-card { overflow: hidden; }
+    .map-toolbar {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    #map {
+      width: 100%;
+      height: 46dvh;
+      min-height: 310px;
+      max-height: 520px;
+      z-index: 1;
+      background: #e9e4ee;
+    }
+    #map.map-dark-tiles { background: #1a1622; }
+    #map.map-dark-tiles .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(195deg) brightness(92%) contrast(94%) saturate(85%);
+    }
+
+    /* Custom Markers */
+    .bf-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #1f1300;
+      border: 2.5px solid #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+      transition: transform 0.14s ease;
+    }
+    .bf-pin:hover { transform: scale(1.14); }
+    .bf-pin.is-selected {
+      transform: scale(1.22);
+      background: #c026d3;
+      color: #ffffff;
+      box-shadow: 0 0 0 4px #fde047, 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .home-pin {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .bf-tooltip {
+      background: rgba(24, 10, 30, 0.94);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .bf-tooltip::before { display: none; }
+
+    /* Selected detail beneath map */
+    .detail-box {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .detail-box h2 { margin: 4px 0 2px; font-size: 17px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* List Cards */
+    .spot-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spot-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: background 0.12s ease;
+    }
+    .spot-item:last-child { border-bottom: 0; }
+    .spot-item:hover { background: var(--surface-2); }
+    .spot-item.is-selected {
+      background: var(--surface-2);
+      box-shadow: inset 3px 0 0 var(--brand-bright);
+    }
+
+    .spot-trigger {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+    }
+    .spot-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .spot-name { font-size: 14px; font-weight: 800; }
+    .spot-dist {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-bright);
+      flex-shrink: 0;
+    }
+    .spot-desc { margin: 3px 0 6px; font-size: 12.5px; color: var(--muted); }
+    .spot-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .spot-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+    .link-gmaps { color: var(--link); font-weight: 700; text-decoration: none; }
+    .link-gmaps:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="card site-header">
+      <div>
+        <div class="badges-row">
+          <span class="pill pill-home">🏠 Forsthausgasse 11, 1200 Wien</span>
+          <span class="pill pill-muted">1 km raadius (jalgsi 1–13 min)</span>
+        </div>
+        <h1>🥐 Hommikusöök &amp; kohvikud ööbimiskoha lähedal</h1>
+        <p class="subtitle">
+          Kontrollitud kohvikud, brunchi-kohad ja pagariärid Forsthausgasse 11 ümbruses koos Google Mapsi jalgsijuhistega.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a href="./index.html" class="btn btn-primary">← Silvesterpfad kaart</a>
+        <a href="https://www.google.com/maps/search/Fr%C3%BChst%C3%BCck+Cafe/@48.24565,16.37237,16z" target="_blank" rel="noopener noreferrer" class="btn">
+          🗺️ Ava Google Mapsis
+        </a>
+        <button id="btn-theme" type="button" class="btn" aria-label="Vaheta heledat ja tumedat teemat" title="Vaheta teemat">🌗</button>
+      </div>
+    </header>
+
+    <div class="holiday-note" role="note">
+      <strong>📅 Tähtis 1. jaanuari (uusaasta) meeldetuletus:</strong> 1. jaanuar on Austrias riigipüha, seega kaubanduskeskused (Q19, Millennium City) on suletud ja osa kohvikuid puhkab. <strong>1. jaanuari hommikul</strong> on kõige kindlamad <strong>Simitchi</strong> (42 m, ukselt üle kontrollida), <strong>Anker / S’Weckerl</strong> Heiligenstadti U4 jaamas (670 m) ja <strong>Ölz Mega Bäckerei</strong> (600 m). <strong>2. jaanuaril</strong> on avatud ka kõik tipp-brunchikohad!
+    </div>
+
+    <nav aria-label="Hommikusöögikohtade filter" class="card filter-row">
+      <button type="button" class="chip is-active" data-filter="all">Kõik (9)</button>
+      <button type="button" class="chip" data-filter="close">🚶 Kohe kõrval (&lt; 600 m)</button>
+      <button type="button" class="chip" data-filter="holiday">📅 1.01 kindlamad</button>
+      <button type="button" class="chip" data-filter="brunch">⭐ Brunch &amp; Falstaff</button>
+      <button type="button" class="chip" data-filter="bakery">🥐 Pagar &amp; kiire</button>
+    </nav>
+
+    <main class="main-grid">
+      <section aria-label="1 km raadiusega hommikusöögikaart" class="card map-card">
+        <div class="map-toolbar">
+          <span><strong>Roheline 🏠</strong> = Forsthausgasse 11 · ring = 1 km raadius</span>
+          <button id="btn-reset-map" type="button" class="btn btn-sm">Kogu 1 km ring</button>
+        </div>
+        <div id="map" role="application" aria-label="Hommikusöögikohtade kaart Forsthausgasse 11 ümber"></div>
+        <div id="detail-box" class="detail-box" aria-live="polite"></div>
+      </section>
+
+      <section aria-label="Hommikusöögikohtade nimekiri" class="card" style="overflow:hidden">
+        <ul id="spot-list" class="spot-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const HOME = { lat: 48.24565, lng: 16.37237, address: 'Forsthausgasse 11, 1200 Wien' };
+
+      const SPOTS = [
+        {
+          id: 'simitchi', num: 1,
+          name: 'Simitchi',
+          rating: '4.7 ★',
+          category: 'Türgi pagar & hommikusöök',
+          tags: ['close', 'holiday', 'bakery'],
+          lat: 48.24528, lng: 16.37245,
+          distM: 42, walkMin: 1,
+          address: 'Forsthausgasse 16–20, 1200 Wien',
+          gmapsQuery: 'Simitchi, Forsthausgasse 16-20, 1200 Wien',
+          hours: 'E–R 06:30–19:00 · P & pühad 08:00–19:00 (L suletud)',
+          holidayNote: 'Riigipühadel tavaliselt avatud al 08:00 — asub otse üle tee (42 m)!',
+          highlights: 'Värsked soojad seesamirõngad (Simit), kuulus Türgi Kumru võileib, klassikalised hommikusöögid ja väga hea kohv. Suured portsjonid ja sõbralik teenindus.'
+        },
+        {
+          id: 'falan', num: 2,
+          name: 'Le Cafe Falan',
+          rating: '4.8 ★',
+          category: 'Hubane naabruskonna kohvik',
+          tags: ['close'],
+          lat: 48.24629, lng: 16.37475,
+          distM: 190, walkMin: 3,
+          address: 'Leystraße 8, 1200 Wien',
+          gmapsQuery: 'Le Cafe Falan, Leystraße 8, 1200 Wien',
+          hours: 'E–L 07:00–23:00 · P 08:00–22:00',
+          holidayNote: 'Kontrolli 1.01 lahtiolekut Google Mapsist.',
+          highlights: 'Üks piirkonna kõrgeima hindega kohalikke kohvikuid — rahulik hommikune õhkkond, väga hea kohv ja äärmiselt sõbralik teenindus.'
+        },
+        {
+          id: 'coretto', num: 3,
+          name: 'Cafe & Restaurant Coretto',
+          rating: '4.6 ★',
+          category: 'Traditsiooniline Viini kohvik-restoran',
+          tags: ['close', 'brunch'],
+          lat: 48.24541, lng: 16.37520,
+          distM: 211, walkMin: 3,
+          address: 'Forsthausgasse 15 (Ecke Leystraße), 1200 Wien',
+          gmapsQuery: 'Cafe Coretto, Forsthausgasse 15, 1200 Wien',
+          hours: 'Hommikusöök & soe köök · kontrolli pühade aegu',
+          holidayNote: 'Pereettevõte otse samal tänaval — 1.01 võib olla suletud või hiljem avatud.',
+          highlights: 'Üle 500 arvustusega kohalik lemmik hubase talveaiaga: klassikaline Viini hommikusöök, hea kohv ja toekas Austria-Ungari koduköök.'
+        },
+        {
+          id: 'oelz', num: 4,
+          name: 'Ölz Mega Bäckerei',
+          rating: 'Pagar',
+          category: 'Suur pagariäri & kohv',
+          tags: ['close', 'holiday', 'bakery'],
+          lat: 48.24175, lng: 16.37796,
+          distM: 599, walkMin: 8,
+          address: 'Marchfeldstraße 15, 1200 Wien',
+          gmapsQuery: 'Marchfeldstraße 15, 1200 Wien Bäckerei',
+          hours: 'E–P 06:00–22:00',
+          holidayNote: 'Väga pikkade lahtiolekuaegadega (ka pühapäeviti) — hea varuplaan 1.01!',
+          highlights: 'Kohe Friedrich-Engels-Platzi kõrval: suur valik värskeid saiakesi, kukleid, võileibu ja kuuma kohvi.'
+        },
+        {
+          id: 'heiligenstadt-bakeries', num: 5,
+          name: 'Anker, S’Weckerl & Der Mann (Heiligenstadt U4)',
+          rating: 'Jaamapagarid',
+          category: 'Kindlad Viini pagariärid jaamas',
+          tags: ['holiday', 'bakery'],
+          lat: 48.24915, lng: 16.36490,
+          distM: 660, walkMin: 9,
+          address: 'Boschstraße 8 / U4 Heiligenstadt, 1190 Wien',
+          gmapsQuery: 'Anker Heiligenstadt, Boschstraße, 1190 Wien',
+          hours: 'Anker L/P/pühad 07:00–14:00 · S’Weckerl L–P 06:00–18:00',
+          holidayNote: 'Kõige kindlam valik 1. jaanuari riigipühal! (Asub kohe U4/S-Bahn jaamas.)',
+          highlights: 'Üle Donaukanali silla Heiligenstadti jaamas on kõrvuti kolm tuntud Viini pagariäri — värsked Semmel’id, croissantid, võileivad ja kohv ka riigipüha hommikul.'
+        },
+        {
+          id: 'maestra', num: 6,
+          name: 'Café Maestra (Q19)',
+          rating: 'Falstaff ★',
+          category: 'Specialty coffee & Prantsuse-Viini bistroo',
+          tags: ['brunch'],
+          lat: 48.25327, lng: 16.36724,
+          distM: 928, walkMin: 12,
+          address: 'Grinzinger Straße 112 (Q19), 1190 Wien',
+          gmapsQuery: 'Café Maestra, Grinzinger Straße 112, 1190 Wien',
+          hours: 'E–L (Q19 lahtiolekuajad) · P & 1.01 suletud',
+          holidayNote: '1.01 suletud (Q19 keskus), aga 2. jaanuariks üks piirkonna parimaid kohvikuid!',
+          highlights: 'Kuulsa Beaulieu tegijate moodne päevakohvik: Alt Wien specialty kohv, matcha, brioche, Eggs Benedict, granola ja värsked croissantid.'
+        },
+        {
+          id: 'backwerk', num: 7,
+          name: 'Backwerk & Tauber Café (Millennium City)',
+          rating: '4.3 ★',
+          category: 'Wiener Frühstück & kiire pagar',
+          tags: ['bakery', 'brunch'],
+          lat: 48.24140, lng: 16.38478,
+          distM: 990, walkMin: 12,
+          address: 'Handelskai 94–96, 1200 Wien',
+          gmapsQuery: 'Tauber Café Millennium City, Handelskai 94-96, 1200 Wien',
+          hours: 'Backwerk E–P 05:30–19:30 · Tauber keskuse aegadel',
+          holidayNote: 'Millennium City poed on 1.01 suletud; kontrolli jaamapoolse Backwerki lahtiolekut.',
+          highlights: 'Tauberis on klassikaline Wiener Frühstück, Julius Meinli kohv, kuulsad Viini määrdevõileivad ja Kaiserschmarrn; kõrval kiire Backwerk.'
+        },
+        {
+          id: 'lebrunch', num: 8,
+          name: 'Le Brunch',
+          rating: 'Falstaff ★',
+          category: 'Stiilne brunch-kohvik (20. linnaosa tipp)',
+          tags: ['brunch'],
+          lat: 48.23748, lng: 16.37861,
+          distM: 1019, walkMin: 13,
+          address: 'Dresdner Straße 48–54, 1200 Wien',
+          gmapsQuery: 'Le Brunch, Dresdner Straße 48-54, 1200 Wien',
+          hours: 'Kontrolli 1.01 lahtiolekut Google Mapsist (2.01 kindel valik)',
+          holidayNote: 'Täpselt 1 km piiril (~13 min jalgsi või 2 peatust Tramm 2/31).',
+          highlights: 'Falstaff Café Guide’is kiidetud hubane brunchi-oaas: kohevad hummuse-bagelid, French Toast vahtrasiirupiga, Ham & Eggs, kodused koogid ja suurepärane kohv.'
+        },
+        {
+          id: 'baeckquem', num: 9,
+          name: 'bäckquem',
+          rating: 'Falstaff ★',
+          category: 'Käsitööpagar & trendikas hommikusöök',
+          tags: ['brunch', 'bakery'],
+          lat: 48.23636, lng: 16.37116,
+          distM: 1037, walkMin: 13,
+          address: 'Jägerstraße 62–64, 1200 Wien',
+          gmapsQuery: 'bäckquem, Jägerstraße 62-64, 1200 Wien',
+          hours: 'Kontrolli 1.01 lahtiolekut Google Mapsist',
+          holidayNote: 'Täpselt 1 km piiril (~13 min otse mööda Jägerstraßet).',
+          highlights: 'Brotocniki käsitööleib, Steiermarki avokaadoleib kõrvitsaseemneõli ja praemunaga, väikeröstikodade kohv, kodused koogid (nt Cookie Cheesecake) ja väga soe atmosfäär.'
+        }
+      ];
+
+      // Theme sync
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let theme = prefersDark ? 'dark' : 'light';
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('map').classList.toggle('map-dark-tiles', theme === 'dark');
+      }
+
+      // Leaflet Map with official Stadt Wien basemap
+      const map = L.map('map', { center: [HOME.lat, HOME.lng], zoom: 15 });
+      L.tileLayer('https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png', {
+        attribution: '&copy; <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at / Stadt Wien</a>',
+        maxZoom: 19
+      }).addTo(map);
+      applyTheme();
+
+      // 1 km radius circle around Forsthausgasse 11
+      const radiusCircle = L.circle([HOME.lat, HOME.lng], {
+        radius: 1000,
+        color: '#10b981',
+        weight: 2,
+        dashArray: '7 6',
+        fillColor: '#10b981',
+        fillOpacity: 0.06
+      }).addTo(map);
+
+      // Home Marker
+      L.marker([HOME.lat, HOME.lng], {
+        zIndexOffset: 1000,
+        icon: L.divIcon({ className: '', html: '<div class="home-pin">🏠</div>', iconSize: [36, 36], iconAnchor: [18, 18] })
+      }).addTo(map).bindTooltip('🏠 Majutus: Forsthausgasse 11', { direction: 'top', offset: [0, -18], className: 'bf-tooltip' });
+
+      const markersLayer = L.layerGroup().addTo(map);
+      let activeFilter = 'all';
+      let selectedId = 'simitchi';
+
+      function placeUrl(s) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.gmapsQuery)}`;
+      }
+      function walkUrl(s) {
+        return `https://www.google.com/maps/dir/?api=1&origin=${HOME.lat},${HOME.lng}&destination=${s.lat},${s.lng}&travelmode=walking`;
+      }
+
+      function filteredSpots() {
+        if (activeFilter === 'all') return SPOTS;
+        return SPOTS.filter((s) => s.tags.includes(activeFilter));
+      }
+
+      function renderAll(panToSelected = false) {
+        const list = filteredSpots();
+        markersLayer.clearLayers();
+
+        list.forEach((s) => {
+          const sel = s.id === selectedId;
+          const m = L.marker([s.lat, s.lng], {
+            zIndexOffset: sel ? 800 : 400,
+            icon: L.divIcon({
+              className: '',
+              html: `<div class="bf-pin${sel ? ' is-selected' : ''}">${s.num}</div>`,
+              iconSize: [30, 30],
+              iconAnchor: [15, 15]
+            })
+          });
+          m.bindTooltip(`${s.num}. ${s.name} (${s.distM} m · ${s.walkMin} min)`, { direction: 'top', offset: [0, -15], className: 'bf-tooltip' });
+          m.on('click', () => { selectedId = s.id; renderAll(false); });
+          m.addTo(markersLayer);
+        });
+
+        const cur = list.find((s) => s.id === selectedId) || list[0] || SPOTS[0];
+        selectedId = cur.id;
+
+        if (panToSelected) {
+          map.flyTo([cur.lat, cur.lng], 16, { duration: 0.4 });
+        }
+
+        // Detail box beneath map
+        document.getElementById('detail-box').innerHTML = `
+          <div>
+            <div class="badges-row">
+              <span class="pill pill-accent">${cur.num}. ${cur.rating}</span>
+              <span class="pill pill-muted">${cur.distM} m · ~${cur.walkMin} min jalgsi</span>
+              ${cur.tags.includes('holiday') ? '<span class="pill pill-ok">1.01 kindlam valik</span>' : ''}
+            </div>
+            <h2>${cur.name}</h2>
+            <p class="subtitle" style="margin-bottom:6px">${cur.category} · ${cur.address}</p>
+            <p style="margin:0 0 6px;font-size:13px">${cur.highlights}</p>
+            <div style="font-size:12px;color:var(--muted)"><strong>Ajad:</strong> ${cur.hours}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px"><strong>1. jaanuar:</strong> ${cur.holidayNote}</div>
+          </div>
+          <div class="detail-actions">
+            <a href="${placeUrl(cur)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ava Google Mapsis (arvustused &amp; ajad) ↗</a>
+            <a href="${walkUrl(cur)}" target="_blank" rel="noopener noreferrer" class="btn">🚶 Jaluta majutusest siia (${cur.walkMin} min)</a>
+          </div>
+        `;
+
+        // List items
+        const ul = document.getElementById('spot-list');
+        ul.innerHTML = '';
+        list.forEach((s) => {
+          const li = document.createElement('li');
+          li.className = `spot-item${s.id === selectedId ? ' is-selected' : ''}`;
+          li.innerHTML = `
+            <div class="bf-pin${s.id === selectedId ? ' is-selected' : ''}" style="flex-shrink:0;box-shadow:none">${s.num}</div>
+            <div style="flex:1;min-width:0">
+              <button type="button" class="spot-trigger">
+                <div class="spot-head">
+                  <span class="spot-name">${s.name}</span>
+                  <span class="spot-dist">${s.distM} m · ${s.walkMin} min</span>
+                </div>
+                <p class="spot-desc">${s.highlights}</p>
+                <div class="spot-meta">${s.rating} · ${s.address}</div>
+              </button>
+              <div class="spot-links">
+                <a href="${placeUrl(s)}" target="_blank" rel="noopener noreferrer" class="link-gmaps">Google Maps ↗</a>
+                <a href="${walkUrl(s)}" target="_blank" rel="noopener noreferrer" class="link-gmaps" style="color:var(--muted)">🚶 Jaluta siia</a>
+              </div>
+            </div>
+          `;
+          li.querySelector('.spot-trigger').addEventListener('click', () => {
+            selectedId = s.id;
+            renderAll(true);
+          });
+          ul.appendChild(li);
+        });
+      }
+
+      document.querySelectorAll('.chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderAll(false);
+        });
+      });
+
+      document.getElementById('btn-reset-map').addEventListener('click', () => {
+        map.fitBounds(radiusCircle.getBounds(), { padding: [20, 20] });
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      }
+
+      map.fitBounds(radiusCircle.getBounds(), { padding: [18, 18] });
+      renderAll(false);
+    })();
+  </script>
+</body>
+</html>
