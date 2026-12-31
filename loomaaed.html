@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tiergarten Schönbrunn 01.01 — Pandad &amp; loomaaia kaart</title>
+  <meta name="description" content="Viini loomaaia (Tiergarten Schönbrunn) külastusplaan 1. jaanuariks 2027: hiidpandad He Feng &amp; Lan Yun, punased pandad, täpne kaart, reedesed söötmisajad ja U4 otsetee Forsthausgasse 11-st." />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Silvester 2026" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-2: #eaf3ec;
+      --border: #cde0d1;
+      --text: #112217;
+      --muted: #466350;
+      --brand: #15803d;
+      --brand-bright: #16a34a;
+      --brand-fg: #ffffff;
+      --link: #15803d;
+      --warn-bg: #fef3c7;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #15803d;
+      --shadow: 0 4px 18px rgba(10, 38, 18, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c1410;
+      --surface: #142019;
+      --surface-2: #1d2e24;
+      --border: #2c4736;
+      --text: #edf7f0;
+      --muted: #a2c2ad;
+      --brand: #16a34a;
+      --brand-bright: #4ade80;
+      --brand-fg: #052e16;
+      --link: #4ade80;
+      --warn-bg: #3b2608;
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --ok-bg: #143622;
+      --ok-text: #4ade80;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .app-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .app-wrap { padding: 16px 20px; gap: 14px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .site-header {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 920px) {
+      .site-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-bamboo { background: #15803d; color: #fff; }
+    .pill-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-text); }
+
+    h1 { margin: 4px 0 2px; font-size: clamp(1.15rem, 1rem + 1vw, 1.55rem); line-height: 1.2; }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .header-actions::-webkit-scrollbar { display: none; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; min-height: 32px; border-radius: 8px; }
+
+    /* Panda Spotlight Hero */
+    .panda-hero {
+      background: linear-gradient(135deg, #14532d 0%, #166534 55%, #0f2e1d 100%);
+      color: #f0fdf4;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .panda-hero {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .panda-svg-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @keyframes earWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-9deg); }
+    }
+    @keyframes bambooSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(5deg); }
+    }
+    @keyframes pandaChew {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.75); }
+    }
+    .p-ear { animation: earWiggle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .p-bamboo { animation: bambooSway 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    .p-mouth { animation: pandaChew 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .p-ear, .p-bamboo, .p-mouth { animation: none !important; }
+    }
+
+    .panda-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .panda-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* Info Strip (Transit + Ticket + Feeding Strip) */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 900px) {
+      .info-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .info-box {
+      padding: 12px 14px;
+      font-size: 12.5px;
+    }
+    .info-box h2 { margin: 0 0 5px; font-size: 13.5px; }
+    .info-box p { margin: 0; color: var(--muted); }
+
+    /* Feeding Timetable Strip */
+    .feed-bar {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .feed-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .feed-strip::-webkit-scrollbar { display: none; }
+    .feed-pill {
+      flex-shrink: 0;
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .feed-pill strong { color: var(--brand-bright); font-variant-numeric: tabular-nums; }
+    .feed-pill:hover { border-color: var(--brand-bright); }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .main-grid { grid-template-columns: minmax(0, 1.35fr) minmax(390px, 1fr); }
+    }
+
+    .map-card { overflow: hidden; }
+    .map-toolbar {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      scrollbar-width: none;
+    }
+    .map-toolbar::-webkit-scrollbar { display: none; }
+
+    #map {
+      width: 100%;
+      height: 48dvh;
+      min-height: 320px;
+      max-height: 540px;
+      z-index: 1;
+      background: #e5efe8;
+    }
+    #map.map-dark-tiles { background: #101b14; }
+    #map.map-dark-tiles .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(94%) saturate(85%);
+    }
+
+    /* Zoo Pins */
+    .zoo-pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #15803d;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease;
+      position: relative;
+    }
+    .zoo-pin.is-panda {
+      width: 40px;
+      height: 40px;
+      font-size: 21px;
+      background: #111827;
+      border: 3px solid #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.35), 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .zoo-pin.is-selected {
+      transform: scale(1.22);
+      box-shadow: 0 0 0 4px #fde047, 0 5px 15px rgba(0, 0, 0, 0.55);
+    }
+    .zoo-pin.is-seen { opacity: 0.72; }
+    .zoo-pin-num {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #111827;
+      color: #fde047;
+      border: 1.5px solid #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoo-tooltip {
+      background: rgba(12, 26, 17, 0.95);
+      color: #fff;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .zoo-tooltip::before { display: none; }
+
+    /* Detail box */
+    .detail-box {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .detail-box h2 { margin: 4px 0 2px; font-size: 17px; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* List */
+    .spot-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 680px;
+      overflow-y: auto;
+    }
+    .spot-item {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: background 0.12s ease;
+    }
+    .spot-item:last-child { border-bottom: 0; }
+    .spot-item:hover { background: var(--surface-2); }
+    .spot-item.is-selected { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--brand-bright); }
+    .spot-trigger {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+    }
+    .spot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .spot-name { font-size: 14px; font-weight: 800; }
+    .spot-sub { margin: 2px 0 4px; font-size: 12px; color: var(--muted); }
+    .spot-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; align-items: center; }
+    .link-zoo { color: var(--link); font-weight: 700; text-decoration: none; }
+    .link-zoo:hover { text-decoration: underline; }
+    .seen-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seen-btn.is-seen { background: var(--ok-bg); border-color: var(--ok-text); color: var(--ok-text); }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Header -->
+    <header class="card site-header">
+      <div>
+        <div class="badges-row">
+          <span class="pill pill-bamboo">01.01.2027 · Avatud 09:00–16:30</span>
+          <span class="pill pill-ok" id="zoo-weather-pill">☀️ 01.01: ~7–8°C, 0% vihma</span>
+          <span class="pill pill-muted">Nähtud: <span id="seen-counter">0</span>/12</span>
+        </div>
+        <h1>🐼 Tiergarten Schönbrunn — 1. jaanuari külastus</h1>
+        <p class="subtitle">
+          Maailma vanim loomaaed (1752) · Hiidpandad He Feng &amp; Lan Yun, punased pandad, jääkarud, söötmisajad ja U4 otsetee.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a href="./index.html" class="btn">← Silvesterpfad</a>
+        <a href="./hommikusook.html" class="btn">🥐 Hommikusöök</a>
+        <a href="https://www.zoovienna.at/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">🎟️ E-piletid (30 €) ↗</a>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;origin=48.24565,16.37237&amp;destination=48.18344,16.30210&amp;travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn">🚇 U4 juhis ↗</a>
+        <button id="btn-theme" type="button" class="btn" aria-label="Vaheta teemat" title="Vaheta teemat">🌗</button>
+      </div>
+    </header>
+
+    <!-- Giant Panda Spotlight Hero -->
+    <section aria-label="Hiidpandade fookus" class="card panda-hero">
+      <div style="display:flex;gap:14px;align-items:center;flex:1;min-width:0">
+        <div class="panda-svg-box">
+          <svg width="78" height="78" viewBox="0 0 80 80" aria-hidden="true">
+            <!-- Swaying bamboo stalk -->
+            <g class="p-bamboo">
+              <line x1="65" y1="70" x2="65" y2="14" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+              <path d="M65,30 Q76,22 74,34 Q68,36 65,30 Z" fill="#86efac"/>
+              <path d="M65,44 Q55,36 56,47 Q62,48 65,44 Z" fill="#86efac"/>
+            </g>
+            <!-- Giant Panda head -->
+            <circle class="p-ear" cx="20" cy="22" r="9" fill="#111827"/>
+            <circle class="p-ear" cx="50" cy="22" r="9" fill="#111827"/>
+            <ellipse cx="35" cy="42" rx="22" ry="20" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>
+            <ellipse cx="26" cy="40" rx="6" ry="7.5" transform="rotate(-14 26 40)" fill="#111827"/>
+            <ellipse cx="44" cy="40" rx="6" ry="7.5" transform="rotate(14 44 40)" fill="#111827"/>
+            <circle cx="27" cy="39" r="2.2" fill="#ffffff"/>
+            <circle cx="43" cy="39" r="2.2" fill="#ffffff"/>
+            <ellipse cx="35" cy="47" rx="4.5" ry="3" fill="#111827"/>
+            <path class="p-mouth" d="M30,52 Q35,57 40,52" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div style="font-size:12px;font-weight:700;color:#86efac;letter-spacing:0.03em">PEAMINE HITT · OTSE PEAVÄRAVA KÕRVAL</div>
+          <h2 style="margin:2px 0 4px;font-size:18px;color:#fff">🐼 Hiidpandad He Feng &amp; Lan Yun</h2>
+          <p style="margin:0;font-size:13px;color:#dcfce7">
+            2025. aasta mais saabusid Schönbrunni kaks uut noort hiidpandat (sünd. 2020) täielikult uuendatud Hiina-stiilis aedikutesse. Pandad armastavad talveilma (+6–8°C on neile ideaalne!) ja on <strong>kõige aktiivsemad hommikupoolikul</strong> — minge kohe sisenemisel esimesena siia!
+          </p>
+          <div class="panda-facts">
+            <span class="panda-chip">♂ He Feng &amp; ♀ Lan Yun</span>
+            <span class="panda-chip">🎍 Eraldi aedikud (üksikeluviis)</span>
+            <span class="panda-chip">🦊 Boonus: ka punased pandad!</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0">
+        <button id="btn-jump-panda" type="button" class="btn" style="background:#fde047;color:#111827;border-color:#fde047">🐼 Näita kaardil</button>
+        <button id="btn-jump-redpanda" type="button" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35)">🦊 Punased pandad</button>
+      </div>
+    </section>
+
+    <!-- Practical 01.01 Logistics Grid -->
+    <section aria-label="1. jaanuari logistika" class="info-grid">
+      <div class="card info-box">
+        <h2>🚇 Otseliin U4 (0 ümberistumist)</h2>
+        <p>
+          <strong>Forsthausgasse 11</strong> → 10 min jalgsi (või buss 11A) <strong>U4 Heiligenstadt</strong> → otse <strong>U4 Hietzing</strong> (~24 min) → 5 min jalgsi <strong>Hietzinger Tor</strong> väravani. <em>Ära välju Schönbrunnis — Hietzing on loomaaiale palju lähemal!</em>
+        </p>
+      </div>
+      <div class="card info-box" style="border-color:var(--warn-border)">
+        <h2>🎟️ Tähtis ühistranspordipileti nipp!</h2>
+        <p>
+          Teie praegused 4 × 24h piletid aeguvad <strong>täna (31.12) kl 18:30</strong>! Osta uued 24h piletid täna kl <strong>18:30–18:45</strong> (enne õhtusööki) — need katavad nii kogu aastavahetuse kui ka <strong>homse loomaaia edasi-tagasi sõidu</strong> (loomaaed sulgub 16:30)!
+        </p>
+      </div>
+      <div class="card info-box">
+        <h2>⏰ Ajad, piletid &amp; remont</h2>
+        <p>
+          <strong>01.01: 09:00–16:30</strong> (viimane sissepääs &amp; majad kl 16:00). Täiskasvanu <strong>30 €</strong>, 6–18 a <strong>17,50 €</strong> — osta <strong>e-pilet</strong> ette, et kassasaba vältida! <em>NB: Vihmametsamaja (Regenwaldhaus) on hetkel remondis.</em>
+        </p>
+      </div>
+    </section>
+
+    <!-- Friday Jan 1 Feeding Timetable -->
+    <section aria-label="Reede 01.01 söötmisajad" class="card feed-bar">
+      <div style="font-size:12.5px;font-weight:700">🐟 Reede (01.01) söötmisajad — kliki kellaajal, et näha asukohta kaardil:</div>
+      <div class="feed-strip">
+        <button type="button" class="feed-pill" data-target="koala"><strong>09:30</strong> 🐨 Koaalad</button>
+        <button type="button" class="feed-pill" data-target="elephants"><strong>10:00</strong> 🐘 Elevandid (treening)</button>
+        <button type="button" class="feed-pill" data-target="polarium"><strong>10:30</strong> 🦭 Merilõvid</button>
+        <button type="button" class="feed-pill" data-target="penguins"><strong>11:00</strong> 🐧 Humboldti pingviinid</button>
+        <button type="button" class="feed-pill" data-target="penguins"><strong>11:30</strong> 🐧 Kaljupingviinid</button>
+        <button type="button" class="feed-pill" data-target="tiger"><strong>15:00</strong> 🐅 Siberi tiigrid</button>
+        <button type="button" class="feed-pill" data-target="polarium"><strong>15:30</strong> 🦭 Merilõvid (2. kord)</button>
+      </div>
+    </section>
+
+    <!-- Interactive Map + Enclosure List -->
+    <main class="main-grid">
+      <section aria-label="Tiergarten Schönbrunni kaart" class="card map-card">
+        <div class="map-toolbar">
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button id="btn-fit-zoo" type="button" class="btn btn-sm">Kogu loomaaed</button>
+            <button id="btn-locate" type="button" class="btn btn-sm">🎯 Kus ma olen?</button>
+          </div>
+          <span style="color:var(--muted);white-space:nowrap">Roheline joon = soovituslik jalutuskäik alates Hietzinger Torist</span>
+        </div>
+        <div id="map" role="application" aria-label="Tiergarten Schönbrunni interaktiivne kaart"></div>
+        <div id="detail-box" class="detail-box" aria-live="polite"></div>
+      </section>
+
+      <section aria-label="Vaatamisväärsuste nimekiri" class="card" style="overflow:hidden">
+        <ul id="spot-list" class="spot-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SPOTS = [
+        {
+          id: 'panda', num: 1, emoji: '🐼', isPanda: true,
+          name: 'Hiidpandad — He Feng & Lan Yun',
+          subtitle: 'Pandahaus · Peamine vaatamisväärsus (otse peavärava juures!)',
+          lat: 48.18295, lng: 16.30284,
+          feeding: 'Kindlat kellaaega pole — aktiivseimad hommikupoolikul & lõunal',
+          warmIndoor: true,
+          desc: 'Mais 2025 saabusid Schönbrunni kaks uut noort hiidpandat (sünd. 2020) täielikult uuendatud Hiina-stiilis aedikutesse. Kuna hiidpandad on erakud, elavad He Feng (♂) ja Lan Yun (♀) kahes kõrvuti asuvas avaras aedikus. Jahe +6–8°C ilm on neile täiuslik!',
+          tip: 'Tule siia esimesena kohe pärast sisenemist — ja kui nad parajasti tukuvad, põika hiljem enne lahkumist uuesti läbi (tee viib siit mööda).'
+        },
+        {
+          id: 'redpanda', num: 2, emoji: '🦊', isPanda: true,
+          name: 'Punased pandad (Roter Panda)',
+          subtitle: 'Kõrgel puulatvades · Jääkarude ja Polariumi kõrval',
+          lat: 48.18132, lng: 16.30567,
+          feeding: 'Päeva jooksul',
+          warmIndoor: false,
+          desc: 'Üliarmsad kohevasabalised Himaalaja punased pandad, kes ronivad aktiivselt puudel ja armastavad jahedat talveilma.',
+          tip: 'Vaata kindlasti üles puuokstele! Asuvad kohe Jääkarude maailma tagumises servas.'
+        },
+        {
+          id: 'koala', num: 3, emoji: '🐨',
+          name: 'Koaalade maja (Koala-Haus)',
+          subtitle: 'Soe sisemaja · Vaid 30 m hiidpandadest',
+          lat: 48.18326, lng: 16.30246,
+          feeding: '09:30 (iga päev)',
+          warmIndoor: true,
+          desc: 'Queenslandi koaalad eukalüptiokstel — suurepärane esimene soe peatus kohe peavärava ja pandade kõrval.',
+          tip: 'Koaalad magavad kuni 20 tundi ööpäevas, nii et hommikune 09:30 söötmine on parim hetk neid liikumises näha.'
+        },
+        {
+          id: 'giraffe', num: 4, emoji: '🦒',
+          name: 'Kaelkirjakute park (Giraffenhaus)',
+          subtitle: 'Ajalooline soe maja & teise korruse rõdu',
+          lat: 48.18288, lng: 16.30198,
+          feeding: 'Päeva jooksul',
+          warmIndoor: true,
+          desc: 'Kaunilt taastatud ajaloolises kaelkirjakumajas saab talvel tõusta galeriile otse kaelkirjakutega silmade kõrgusele!',
+          tip: 'Väga mõnus soe sisepeatus kohe pandade ja ORANG.erie vahel.'
+        },
+        {
+          id: 'orang', num: 5, emoji: '🦧',
+          name: 'ORANG.erie (Borneo orangutanid)',
+          subtitle: 'Avar soe sisemaja & kohvik',
+          lat: 48.18328, lng: 16.30034,
+          feeding: 'Päeva jooksul',
+          warmIndoor: true,
+          desc: 'Kaasaegne orangutanide maja suurte klaasseinte ja ronimisköitega. Kohe kõrval asub ka kohvik.',
+          tip: 'Hea koht talvel soojendamiseks — orangutanid on siseruumis väga hästi vaadeldavad.'
+        },
+        {
+          id: 'elephants', num: 6, emoji: '🐘',
+          name: 'Aafrika elevandid (Elefantenpark)',
+          subtitle: 'Suur sise- ja väliala',
+          lat: 48.18150, lng: 16.30210,
+          feeding: '10:00 (treening, iga päev)',
+          warmIndoor: true,
+          desc: 'Schönbrunni elevandikari avaras pargis ja suures soojas elevandimajas.',
+          tip: 'Kell 10:00 toimub huvitav kommenteeritud treening.'
+        },
+        {
+          id: 'tirolerhof', num: 7, emoji: '🏔',
+          name: 'Tirolerhof & Gasthaus Tirolergarten',
+          subtitle: 'Autentsed Tirooli alpitalu hooned & kõrts',
+          lat: 48.17975, lng: 16.30350,
+          feeding: 'Kõrts avatud lõunaks',
+          warmIndoor: true,
+          desc: '18. sajandi Tirooli mägitalu haruldaste alpi koduloomade (Tirooli hallveis, kivikitsed) ja eheda Austria kõrtsiga.',
+          tip: 'Suurepärane koht kuuma supi, *Kaiserschmarrn*i või sooja joogi jaoks keset loomaaeda!'
+        },
+        {
+          id: 'penguins', num: 8, emoji: '🐧',
+          name: 'Pingviinid (Polarium)',
+          subtitle: 'Humboldti & kaljupingviinid + veealune vaade',
+          lat: 48.18130, lng: 16.30440,
+          feeding: '11:00 (Humboldt) & 11:30 (Kaljupingviin)',
+          warmIndoor: true,
+          desc: 'Lõbusad pingviinikolooniad nii väljas kui ka jahutatud Polariumi sisebasseinis.',
+          tip: '11:00 ja 11:30 söötmised on laste ja täiskasvanute absoluutne lemmik.'
+        },
+        {
+          id: 'polarium', num: 9, emoji: '🦭',
+          name: 'Merilõvid / Hülged (Mähnenrobben)',
+          subtitle: 'Suur bassein & veealune aken (Robbenfenster)',
+          lat: 48.18162, lng: 16.30455,
+          feeding: '10:30 & 15:30 (reede avatud!)',
+          warmIndoor: false,
+          desc: 'Lõuna-Ameerika merilõvid — nende söötmisshow kl 10:30 ja 15:30 on üks loomaaia energilisemaid elamusi.',
+          tip: 'Kui tulete lõunaks, jõuate mugavalt kell 15:30 pärastlõunasele söötmisele!'
+        },
+        {
+          id: 'polarbear', num: 10, emoji: '🐻‍❄️',
+          name: 'Jääkarude maailm (Franz Josef Land)',
+          subtitle: 'Veealune sukeldumistunnel & talvelemmikud',
+          lat: 48.18145, lng: 16.30510,
+          feeding: 'Individuaalne päeva jooksul',
+          warmIndoor: false,
+          desc: 'Hiiglaslik jääkaruala koos 5 m sügava sukeldumisbasseiniga — läbi klaastunneli näeb jääkarusid ujumas pea kohal!',
+          tip: 'Talvel on jääkarud palju aktiivsemad kui suvekuumuses.'
+        },
+        {
+          id: 'tiger', num: 11, emoji: '🐅',
+          name: 'Siberi tiigrid',
+          subtitle: 'Reede = ametlik söötmispäev kl 15:00!',
+          lat: 48.18240, lng: 16.30436,
+          feeding: '15:00 (reede 01.01!)',
+          warmIndoor: false,
+          desc: 'Majesteetlikud Siberi tiigrid, kes armastavad talvist jahedust.',
+          tip: 'Ära maga maha: 1. jaanuar on reede ja kl 15:00 toimub tiigrite söötmine!'
+        },
+        {
+          id: 'kaiser', num: 12, emoji: '🏛',
+          name: 'Kaiserpavillon (1759)',
+          subtitle: 'Keiserlik barokkpaviljon & kohvik-restoran loomaaia südames',
+          lat: 48.18230, lng: 16.30291,
+          feeding: 'Kohvik & lõuna',
+          warmIndoor: true,
+          desc: 'Keiser Franz I ehitatud imeline kaheksanurkne barokkpaviljon keset ajaloolist loomaaeda — ideaalne koht soojaks kohviks, koogiks või lõunaks.',
+          tip: 'Siit hargnevad kiirtekujuliselt kõik loomaaia ajaloolised alleed — väga mugav kohtumispunkt!'
+        }
+      ];
+
+      const GATE = { lat: 48.18344, lng: 16.30210, name: 'Hietzinger Eingang (peavärav)' };
+      const U4_HIETZING = { lat: 48.18765, lng: 16.30350, name: 'U4 Hietzing (otseliin Heiligenstadtist ~24 min)' };
+
+      // Persisted checklist ("Nähtud!")
+      const STORE_KEY = 'zoo_schoenbrunn_2027_v1';
+      let seenSet = new Set();
+      try { seenSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch {}
+      function saveSeen() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(seenSet))); } catch {}
+      }
+
+      // Theme sync
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let theme = prefersDark ? 'dark' : 'light';
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('map').classList.toggle('map-dark-tiles', theme === 'dark');
+      }
+
+      const map = L.map('map', { center: [48.1821, 16.3032], zoom: 17 });
+      L.tileLayer('https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png', {
+        attribution: '&copy; <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at / Stadt Wien</a>',
+        maxZoom: 19
+      }).addTo(map);
+      applyTheme();
+
+      // Optimal panda-first loop polyline
+      const LOOP_COORDS = [
+        [U4_HIETZING.lat, U4_HIETZING.lng],
+        [48.18608, 16.30239], // Hietzinger Tor
+        [GATE.lat, GATE.lng],
+        [48.18295, 16.30284], // 1 Panda
+        [48.18326, 16.30246], // 3 Koala
+        [48.18288, 16.30198], // 4 Giraffe
+        [48.18328, 16.30034], // 5 ORANG.erie
+        [48.18150, 16.30210], // 6 Elephants
+        [48.17975, 16.30350], // 7 Tirolerhof
+        [48.18130, 16.30440], // 8 Penguins
+        [48.18162, 16.30455], // 9 Sea lions
+        [48.18145, 16.30510], // 10 Polar bears
+        [48.18132, 16.30567], // 2 Red pandas
+        [48.18240, 16.30436], // 11 Tigers
+        [48.18230, 16.30291], // 12 Kaiserpavillon
+        [GATE.lat, GATE.lng]
+      ];
+      L.polyline(LOOP_COORDS, { color: '#22c55e', weight: 4, opacity: 0.78, dashArray: '7 6', lineJoin: 'round' }).addTo(map);
+
+      // U4 Hietzing & Gate markers
+      L.marker([U4_HIETZING.lat, U4_HIETZING.lng], {
+        icon: L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:6px;background:#009540;color:#fff;border:2px solid #fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.4)">U4</div>', iconSize: [26, 26], iconAnchor: [13, 13] })
+      }).addTo(map).bindTooltip('U4 Hietzing · 5 min väravani', { direction: 'top', offset: [0, -13], className: 'zoo-tooltip' });
+
+      L.marker([GATE.lat, GATE.lng], {
+        icon: L.divIcon({ className: '', html: '<div style="width:28px;height:28px;border-radius:999px;background:#f59e0b;color:#111;border:2px solid #fff;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.4)">🎟️</div>', iconSize: [28, 28], iconAnchor: [14, 14] })
+      }).addTo(map).bindTooltip('Hietzinger Eingang — loomaaia peavärav', { direction: 'top', offset: [0, -14], className: 'zoo-tooltip' });
+
+      const markersLayer = L.layerGroup().addTo(map);
+      let selectedId = 'panda';
+
+      function toggleSeen(id) {
+        if (seenSet.has(id)) seenSet.delete(id);
+        else seenSet.add(id);
+        saveSeen();
+        renderAll(false);
+      }
+
+      function renderAll(panToSelected = false) {
+        document.getElementById('seen-counter').textContent = String(seenSet.size);
+        markersLayer.clearLayers();
+
+        SPOTS.forEach((s) => {
+          const sel = s.id === selectedId;
+          const seen = seenSet.has(s.id);
+          const size = s.isPanda ? [40, 40] : [32, 32];
+          const m = L.marker([s.lat, s.lng], {
+            zIndexOffset: sel ? 900 : (s.isPanda ? 700 : 400),
+            icon: L.divIcon({
+              className: '',
+              html: `<div class="zoo-pin${s.isPanda ? ' is-panda' : ''}${sel ? ' is-selected' : ''}${seen ? ' is-seen' : ''}"><span class="zoo-pin-num">${s.num}</span>${s.emoji}</div>`,
+              iconSize: size,
+              iconAnchor: [size[0] / 2, size[1] / 2]
+            })
+          });
+          m.bindTooltip(`${s.emoji} ${s.name}`, { direction: 'top', offset: [0, -size[1] / 2], className: 'zoo-tooltip' });
+          m.on('click', () => { selectedId = s.id; renderAll(false); });
+          m.addTo(markersLayer);
+        });
+
+        const cur = SPOTS.find((s) => s.id === selectedId) || SPOTS[0];
+        if (panToSelected) map.flyTo([cur.lat, cur.lng], 18, { duration: 0.4 });
+
+        const isSeen = seenSet.has(cur.id);
+        document.getElementById('detail-box').innerHTML = `
+          <div>
+            <div class="badges-row">
+              <span class="pill pill-bamboo">#${cur.num} ${cur.emoji}</span>
+              ${cur.warmIndoor ? '<span class="pill pill-ok">🔥 Soe sisemaja</span>' : '<span class="pill pill-muted">❄️ Väliaedik</span>'}
+              <span class="pill pill-muted">🕒 ${cur.feeding}</span>
+            </div>
+            <h2>${cur.name}</h2>
+            <p class="subtitle" style="margin-bottom:6px">${cur.subtitle}</p>
+            <p style="margin:0 0 6px;font-size:13px">${cur.desc}</p>
+            <p style="margin:0;font-size:12px;color:var(--muted)">💡 <strong>Nipp:</strong> ${cur.tip}</p>
+          </div>
+          <div class="detail-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=${cur.lat},${cur.lng}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ava Google Mapsis ↗</a>
+            <button id="btn-detail-seen" type="button" class="btn">${isSeen ? '✅ Nähtud! (eemalda)' : '○ Märgi nähtuks'}</button>
+          </div>
+        `;
+        document.getElementById('btn-detail-seen').addEventListener('click', () => toggleSeen(cur.id));
+
+        const ul = document.getElementById('spot-list');
+        ul.innerHTML = '';
+        SPOTS.forEach((s) => {
+          const seen = seenSet.has(s.id);
+          const li = document.createElement('li');
+          li.className = `spot-item${s.id === selectedId ? ' is-selected' : ''}`;
+          li.innerHTML = `
+            <div class="zoo-pin${s.isPanda ? ' is-panda' : ''}${s.id === selectedId ? ' is-selected' : ''}" style="flex-shrink:0;box-shadow:none;width:34px;height:34px;font-size:17px">
+              <span class="zoo-pin-num">${s.num}</span>${s.emoji}
+            </div>
+            <div style="flex:1;min-width:0">
+              <button type="button" class="spot-trigger">
+                <div class="spot-head">
+                  <span class="spot-name">${s.name}</span>
+                  ${s.warmIndoor ? '<span class="pill pill-ok" style="font-size:10.5px;padding:1px 6px">Soe</span>' : ''}
+                </div>
+                <p class="spot-sub">${s.subtitle}</p>
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:5px">🕒 ${s.feeding}</div>
+              </button>
+              <div class="spot-links">
+                <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener noreferrer" class="link-zoo">Google Maps ↗</a>
+                <button type="button" class="seen-btn${seen ? ' is-seen' : ''}">${seen ? '✅ Nähtud' : '○ Nähtud?'}</button>
+              </div>
+            </div>
+          `;
+          li.querySelector('.spot-trigger').addEventListener('click', () => { selectedId = s.id; renderAll(true); });
+          li.querySelector('.seen-btn').addEventListener('click', () => toggleSeen(s.id));
+          ul.appendChild(li);
+        });
+      }
+
+      // Feeding strip quick jumps
+      document.querySelectorAll('.feed-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.dataset.target;
+          renderAll(true);
+        });
+      });
+
+      document.getElementById('btn-jump-panda').addEventListener('click', () => { selectedId = 'panda'; renderAll(true); });
+      document.getElementById('btn-jump-redpanda').addEventListener('click', () => { selectedId = 'redpanda'; renderAll(true); });
+      document.getElementById('btn-fit-zoo').addEventListener('click', () => {
+        map.fitBounds([[48.1794, 16.2998], [48.1878, 16.3062]], { padding: [20, 20] });
+      });
+
+      let userDot = null;
+      document.getElementById('btn-locate').addEventListener('click', () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const { latitude, longitude } = pos.coords;
+          if (userDot) map.removeLayer(userDot);
+          userDot = L.circleMarker([latitude, longitude], { radius: 8, color: '#fff', fillColor: '#2563eb', fillOpacity: 1, weight: 3 }).addTo(map).bindTooltip('Sinu asukoht', { className: 'zoo-tooltip' });
+          map.flyTo([latitude, longitude], 17, { duration: 0.45 });
+        }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      // Live Jan 1 Schönbrunn weather refresh
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=48.1821&longitude=16.3027&hourly=temperature_2m,precipitation_probability&timezone=Europe%2FVienna&start_date=2027-01-01&end_date=2027-01-01')
+        .then((r) => r.json())
+        .then((d) => {
+          const t13 = Math.round(d.hourly.temperature_2m[13]);
+          const r13 = d.hourly.precipitation_probability[13] ?? 0;
+          document.getElementById('zoo-weather-pill').textContent = `☀️ 01.01 kl 13: ${t13}°C · vihm ${r13}%`;
+        })
+        .catch(() => {});
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      }
+
+      map.fitBounds([[48.1795, 16.3000], [48.1842, 16.3060]], { padding: [18, 18] });
+      renderAll(false);
+    })();
+  </script>
+</body>
+</html>

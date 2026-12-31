@@ -1,9 +1,10 @@
-const SHELL_CACHE = 'silvester-shell-v4';
+const SHELL_CACHE = 'silvester-shell-v5';
 const TILE_CACHE = 'silvester-tiles-v1';
 const SHELL_URLS = [
   './',
   './index.html',
   './hommikusook.html',
+  './loomaaed.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -38,7 +39,11 @@ self.addEventListener('fetch', (event) => {
 
   // Navigation / HTML: network-first so updates arrive immediately, offline fallback to cache
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
-    const cacheKey = url.pathname.endsWith('hommikusook.html') ? './hommikusook.html' : './index.html';
+    const cacheKey = url.pathname.endsWith('hommikusook.html')
+      ? './hommikusook.html'
+      : url.pathname.endsWith('loomaaed.html')
+      ? './loomaaed.html'
+      : './index.html';
     event.respondWith(
       fetch(req)
         .then((res) => {
