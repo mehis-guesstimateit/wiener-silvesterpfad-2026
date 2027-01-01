@@ -740,7 +740,7 @@
     <nav class="section-nav" aria-label="Kiirnavigatsioon sektsioonidesse">
       <a class="nav-pill is-active" href="#sec-markets" data-nav="sec-markets">🎄 Turud (2)</a>
       <a class="nav-pill" href="#sec-concerts" data-nav="sec-concerts">🎻 Kontserdid (4)</a>
-      <button type="button" class="nav-pill" data-nav-filter="dinner">🍽️ Õhtusöök (6)</button>
+      <button type="button" class="nav-pill" data-nav-filter="dinner">🍽️ Õhtusöök ≤1 km (5)</button>
       <button type="button" class="nav-pill" data-nav-filter="fun">🎡 Elamused (5)</button>
       <a class="nav-pill" href="#sec-map" data-nav="sec-map">🗺️ Kaart</a>
       <a class="nav-pill" href="#sec-combos" data-nav="sec-combos">✨ 3 Valmis kava</a>
@@ -765,12 +765,12 @@
           </svg>
         </div>
         <div style="min-width:0">
-          <h2 class="hero-title">Pärast loomaaeda: U4 ühendab täna peaaegu kõik parimad kohad!</h2>
+          <h2 class="hero-title">Pärast loomaaeda: elamused linnas + õhtusöök ≤ 1 km kodust!</h2>
           <p class="hero-text">
-            Sama roheline <strong>U4 metrooliin</strong> viib teid ilma ümberistumiseta Schönbrunnist otse <strong>Karlsplatzi (Albertina / kesklinn)</strong>, <strong>Stadtparki (uisuväli)</strong> ja <strong>Heiligenstadti (kodu + Beethoveni veinikõrts Mayer am Pfarrplatz)</strong>.
+            Sama roheline <strong>U4 metrooliin</strong> viib teid ilma ümberistumiseta Schönbrunnist <strong>Karlsplatzi</strong>, <strong>Stadtparki</strong> ja <strong>Heiligenstadti</strong> — kõik 5 õhtusöögisoovitust on kontrollitud <strong>kuni 1 km raadiuses Forsthausgasse 11-st</strong>!
           </p>
           <div class="hero-alert">
-            <strong>⚠️ Tähtis kontrollitud info:</strong> <strong>Karlskirche</strong> Vivaldi „Neli aastaaega“ kontsert <strong>täna (01.01) EI toimu</strong> (algab homme, 02.01). Kõik allolevad 4 kontserti toimuvad täna kinnitatult!
+            <strong>⚠️ Tähtis kontrollitud info (01.01):</strong> <strong>Karlskirche</strong> kontsert täna EI toimu. Elamise lähedal on täna <strong>SULETUD</strong> ka <strong>Cafe Coretto</strong> (211 m, kinni 01.–02.01) ja <strong>Brigittenauer Stadl</strong> (500 m, puhkusel kuni 08.01) — allolevad 5 kohta on lahti!
           </div>
         </div>
       </div>
@@ -778,7 +778,7 @@
       <div class="hero-actions">
         <a href="#sec-markets" class="btn btn-gold">🎄 Turud (2)</a>
         <a href="#sec-concerts" class="btn btn-ghost">🎻 Kontserdid (4)</a>
-        <button type="button" class="btn btn-ghost" data-set-filter="dinner">🍽️ Õhtusöök (6)</button>
+        <button type="button" class="btn btn-ghost" data-set-filter="dinner">🍽️ Õhtusöök ≤1 km (5)</button>
       </div>
     </section>
 
@@ -835,8 +835,8 @@
     <!-- 3. Filter Controls & Explore Map/List -->
     <div id="sec-explore" class="card controls-bar">
       <nav aria-label="Kategooriate filter" class="filter-row">
-        <button type="button" class="chip is-active" data-filter="all">Kõik (17)</button>
-        <button type="button" class="chip" data-filter="dinner">🍽️ Õhtusöök &amp; Top 3 road (6)</button>
+        <button type="button" class="chip is-active" data-filter="all">Kõik (16)</button>
+        <button type="button" class="chip" data-filter="dinner">🍽️ Õhtusöök ≤1 km (5)</button>
         <button type="button" class="chip" data-filter="concert">🎻 Kontserdid (4)</button>
         <button type="button" class="chip" data-filter="market">🎄 Jõuluturud (2)</button>
         <button type="button" class="chip" data-filter="fun">🎡 Turud, uisud &amp; vaated (5)</button>
@@ -863,10 +863,11 @@
         </div>
         <div id="nyd-map"></div>
         <div class="map-legend">
-          <span><span class="leg-dot" style="background:#be123c"></span>Õhtusöök (Top 3 road)</span>
+          <span><span class="leg-dot" style="background:#be123c"></span>Õhtusöök ≤1 km kodust (Top 3 road)</span>
           <span><span class="leg-dot" style="background:#7c3aed"></span>Kontsert (01.01)</span>
           <span><span class="leg-dot" style="background:#0f766e"></span>Turg / uisud / vaade</span>
           <span><span class="leg-dot" style="background:#1d4ed8"></span>Muuseum</span>
+          <span><span class="leg-dot" style="background:#f59e0b"></span>1 km raadius kodust</span>
         </div>
       </section>
 
@@ -880,33 +881,33 @@
     </div>
     <section class="combos-grid" aria-label="Valmis õhtuplaanide kombinatsioonid">
       <article class="card combo-card">
-        <h2>👑 Variant A: Schönbrunn &amp; tipptasemel õhtusöök (0 kiirustamist)</h2>
+        <h2>🍣 Variant A: Schönbrunni turg + kodulähedane õhtusöök (500 m!)</h2>
         <ol>
-          <li><strong>~15:30:</strong> Lõpetage loomaaed → jalutage 5 min <strong>Schönbrunni uusaastaturule</strong> (punš, kastanid, kuni 19:00) &amp; päikeseloojang <strong>Gloriette</strong> mäel (~16:13).</li>
-          <li><strong>~17:30–19:30:</strong> Õhtusöök 3 min kaugusel <strong>Plachutta Hietzingis</strong> (kuulus Tafelspitz!) või vabamas õhkkonnas <strong>Brandauer Schlossbräus</strong> (seakoot/ribid).</li>
-          <li><strong>20:30 (valikuline):</strong> <strong>Schönbrunni Orangerie</strong> uusaastakontsert (al 78 €) — või otse <strong>U4 Hietzing → Heiligenstadt</strong> koju!</li>
+          <li><strong>~16:00–18:00:</strong> Pärast loomaaeda 5 min jalutada <strong>Schönbrunni jõulu-/uusaastaturule</strong> (punš, kastanid, kuni 19:00).</li>
+          <li><strong>~18:15:</strong> Otse <strong>U4 Hietzing → U4 Heiligenstadt</strong> (24 min, 0 ümberistumist).</li>
+          <li><strong>~18:45:</strong> Õhtusöök kohe Heiligenstadti jaama ja kodu vahel — <strong>Oji Izakaya</strong> (506 m kodust, kinnitatult kuni 22:00!) või <strong>Restaurant Siegreich</strong> (612 m, buffee 15,90 €) — pärast 7 min jalutamist koju!</li>
         </ol>
-        <p>Ideaalne, kui ei taha mööda linna edasi-tagasi sõita.</p>
+        <p>Kõige mugavam ja väsimusvabam õhtu enne homset kojusõitu.</p>
       </article>
 
       <article class="card combo-card">
-        <h2>🎻 Variant B: Klassikakontsert &amp; tuledesäras kesklinn</h2>
+        <h2>🎻 Variant B: Kesklinna kontsert &amp; kiire õhtusöök kodu kõrval</h2>
         <ol>
-          <li><strong>~16:00:</strong> Loomaaiast otse <strong>U4 → Karlsplatz</strong>: <strong>Albertina</strong> (avatud kuni 21:00!) või <strong>Rathausplatzi uisuväli</strong> (kuni 22:00).</li>
-          <li><strong>~18:00:</strong> Õhtusöök kesklinnas <strong>Lugeckis</strong> (Figlmülleri vasikašnitsel &amp; Beef Tartare — kindlasti broneeri laud!).</li>
-          <li><strong>20:00 või 20:30:</strong> Soodsam &amp; intiimne kirikukontsert — <strong>Minoritenkirche (20:00, al 45 €)</strong> või <strong>Peterskirche (20:30, 49–69 €)</strong>!</li>
+          <li><strong>~16:30:</strong> Loomaaiast otse <strong>U4 → Karlsplatz</strong>: <strong>Albertina</strong> (avatud kuni 21:00) või <strong>Rathausplatzi uisuväli</strong> (kuni 22:00).</li>
+          <li><strong>18:00–19:30:</strong> <strong>Hofburg Festsaal</strong> uusaastakontsert (või <strong>20:00 Minoritenkirche</strong> / <strong>20:30 Peterskirche</strong>).</li>
+          <li><strong>Pärast kontserti (~20:00–22:00):</strong> U4/trammiga koju ja õhtusöök jalutuskäigu kaugusel — <strong>Da Contessa</strong> (908 m, köök 22:30-ni!) või <strong>Oji Izakaya</strong> (506 m, kuni 22:00).</li>
         </ol>
-        <p>Kõige pidulikum ja kultuursem 1. jaanuari õhtu.</p>
+        <p>Kultuurne 1. jaanuari õhtu koos mugava kodulähedase õhtusöögiga.</p>
       </article>
 
       <article class="card combo-card">
-        <h2>🍷 Variant C: Prater / Uisud &amp; Beethoveni veinikõrts kodu kõrval</h2>
+        <h2>🎡 Variant C: Prater, Donauturm &amp; soe Vietnami supp kodu juures</h2>
         <ol>
-          <li><strong>~15:30:</strong> Loomaaiast <strong>Praterisse</strong> (Riesenrad vaateratas + Wintermarkt kuni 22:00) VÕI otse <strong>U4 → Stadtpark WEV uisuväljale</strong> (kuni 20:00).</li>
-          <li><strong>~18:30–21:30:</strong> Sõitke kodu lähedale <strong>Heiligenstadti</strong> — õhtusöök <strong>Heuriger Mayer am Pfarrplatzis</strong> (Beethoveni 1817. a maja, oma veinid &amp; krõbe seapraad!) — sealt vaid 10 min koju Forsthausgasse 11!</li>
-          <li><em>(Või kui jääte Praterisse: sööge krõbedat maheseakooti sealsamas <strong>Luftburgis</strong> kuni 21:00 ja põigake tagasiteel <strong>Donauturmi</strong> kuni 22:00!)</em></li>
+          <li><strong>~16:00–18:30:</strong> <strong>Prateri Wintermarkt &amp; Riesenrad</strong> (kuni 22:00) või otse U4-ga <strong>WEV Stadtpark</strong> uisuväljale (kuni 20:00).</li>
+          <li><strong>~19:00:</strong> Soovi korral kiire põige kodu lähedalt <strong>Donauturmi</strong> (360° öövaade kuni 22:00).</li>
+          <li><strong>~19:30–21:30:</strong> Soe kausitäis Pho-suppi 11 min jalutuskäigu kaugusel kodust — <strong>Minh Khiem</strong> (851 m, kuni 22:00) või <strong>Vevi 1200</strong> (876 m, vegan 9,5/10, kuni 21:30).</li>
         </ol>
-        <p>Kõige hubasem ja viinilikum lõpp enne homset kojusõitu.</p>
+        <p>Tuledesäras õhtu + kerge ja soojendav õhtusöök kodu kõrval.</p>
       </article>
     </section>
   </div>
@@ -921,132 +922,111 @@
   ></script>
   <script>
     const ITEMS = [
-      // === DINNER (6 confirmed open Jan 1 with Top 3 dishes!) ===
+      // === DINNER (ONLY <= 1 km from Forsthausgasse 11, verified open Jan 1!) ===
       {
-        id: 'mayer',
+        id: 'oji',
         category: 'dinner',
-        emoji: '🍷',
-        name: 'Heuriger Mayer am Pfarrplatz',
-        subtitle: 'Beethoveni maja (1817) · Pfarrplatz 2, Heiligenstadt (10 min kodust!)',
-        lat: 48.25513,
-        lon: 16.35898,
-        hours: '🟢 01.01 kinnitatult avatud al 12:00 (~23:00/24:00)',
-        price: 'Pearoad ~18–26 € · Veiniklaas ~5–6 €',
-        transit: 'U4 Hietzing → Heiligenstadt (24 min) + 10 min jalgsi/buss 38A · 10 min Forsthausgasse 11-st',
-        desc: 'Üks Viini kuulsamaid ja autentsemaid veinikõrtse — Ludwig van Beethoven elas siin 1817. aastal ja kirjutas osa 9. sümfooniast. Soe traditsiooniline õhkkond, oma viinamarjaistanduste veinid ja elav Viini muusika.',
+        emoji: '🍣',
+        name: 'Oji Izakaya (506 m kodust!)',
+        subtitle: 'Jaapani izakaya, ramen & sushi · Leopold-Ungar-Platz 3 (7 min jalgsi)',
+        lat: 48.24906,
+        lon: 16.36785,
+        hours: '🟢 01.01 kodulehel kinnitatult 12:00–22:00!',
+        price: 'Ramen / pearoad ~14–20 € · Jagamistaldrikud ~6–12 €',
+        transit: '7 min jalgsi Forsthausgasse 11-st · 2 min U4 Heiligenstadtist!',
+        desc: 'Kõige lähem ja 100% kinnitatult täna avatud tippkoht teie elamise ja U4 Heiligenstadti jaama vahel! Moodne Jaapani izakaya jagamiseks mõeldud roogade, kuuma rameni ja värske sushiga.',
         top3: [
-          '<strong>Kümmel-Schweinsbraten</strong> — ahjukrõbe köömne-seapraad (Duroc) hapukapsa ja knöödlitega',
-          '<strong>Mayers ausgelöstes Backhendl</strong> — kuldne kondita praekana kartuli-kurgisalatiga (või klassikaline Viini šnitsel)',
-          '<strong>Heurigeri buffee &amp; Wiener Gemischter Satz</strong> — Liptauer-määrded, taluleib, salatid + maja oma valge vein &amp; soe õunastruudel'
+          '<strong>Kushiyaki grillvardad &amp; krõbe Karaage</strong> — sütel grillitud kana-/veiselihavardad ja Jaapani krõbekana jagamiseks',
+          '<strong>Soe Ramen &amp; Takoyaki</strong> — rikka puljongiga ramen-nuudlisupp ja krõbedad kaheksajalapallid',
+          '<strong>Sushi-setid &amp; Special Rolls</strong> — värskelt valmistatud rullid (+ magusaks Mochi-jäätis)'
         ],
-        tip: 'Kuna enamik teisi Grinzingi/Nussdorfi Heurigereid on 1. jaanuaril kinni, tasub laud enne minekut veebis või telefonitsi kinni panna!',
-        url: 'https://www.pfarrplatz.at/',
-        urlLabel: 'Broneeri / menüü ↗'
+        tip: 'Kodulehel (oji.at) on spetsiaalne uusaastabänner „Neujahr 01.01.2027 – 12:00–22:00“ — kindel minek otse U4 Heiligenstadtist maha tulles!',
+        url: 'https://oji.at/',
+        urlLabel: 'Oji menüü & info ↗'
       },
       {
-        id: 'plachutta',
+        id: 'siegreich',
         category: 'dinner',
-        emoji: '🥩',
-        name: 'Plachutta Stammhaus Hietzing',
-        subtitle: 'Viini nr 1 Tafelspitz · Auhofstraße 1 (3 min loomaaiast!)',
-        lat: 48.18674,
-        lon: 16.29847,
-        hours: '🟢 01.01 avatud 11:30–23:30 (broneering väga soovitatav!)',
-        price: 'Tafelspitz ~35,90 € · Šnitsel ~30 € · Kaiserschmarren ~17 €',
-        transit: '3 min jalgsi U4 Hietzingi / loomaaia Hietzingeri väravast!',
-        desc: 'Viini kuulsaim traditsioonilise veiseliharoa (Tafelspitz) pühapaik — otse loomaaia kõrval! Elegantne, teenindus tipptasemel ja toidud tõeline Austria kuldstandard.',
+        emoji: '🥢',
+        name: 'Restaurant Siegreich (612 m kodust!)',
+        subtitle: 'Brigittenau kultuslik Hiina & sushi (al 1989) · Marchfeldstraße 12 (8 min jalgsi)',
+        lat: 48.24208,
+        lon: 16.37865,
+        hours: '🟢 01.01 kodulehel kinnitatult 17:30–22:00 (pühadel tavapäraselt lahti!)',
+        price: 'Pühade õhtubuffee 15,90 € (laps 3–9 a 9,90 €) · À la carte ~12–18 €',
+        transit: '8 min jalgsi Forsthausgasse 11-st (612 m)',
+        desc: '1989. aastal avatud linnaosa esimene Hiina restoran, mis on säilitanud 4,5★+ hinnangu, sõbraliku pereõhkkonna ja super hinna-kvaliteedi suhtega õhtubuffee.',
         top3: [
-          '<strong>Klassikaline Tafelspitz vaskpotis (~35,90 €)</strong> — vägev veisepuljong, luuüdi röstitud rukkileival, murulaugukaste, õuna-mädarõigas ja röstkartul',
-          '<strong>Original Wiener Schnitzel (vasikalihast)</strong> — üliõhuke, kuldne ja mahlane, koduse kartulisalatiga',
-          '<strong>Plachutta Kaiserschmarren</strong> — ahjus pannil küpsetatud, kahe kahvliga rebitud, karamelliseeritud ja ploomikompotiga'
+          '<strong>Pühade All-You-Can-Eat õhtubuffee (15,90 €)</strong> — rikkalik valik värskeid Hiina soojeroogi, sushit ja magustoite',
+          '<strong>Krõbe part (Knusprige Ente)</strong> — koka klassika köögiviljade ja riisiga',
+          '<strong>Värsked Sushi, Maki &amp; Special Rolls</strong> — hea valik nii buffees kui eraldi tellides'
         ],
-        tip: '1. jaanuaril on Plachutta väga populaarne — kontrolli kohe `plachutta.at` vabu laudu või helista ette!',
-        url: 'https://www.plachutta-hietzing.at/',
-        urlLabel: 'Broneeri laud ↗'
+        tip: 'Väga soodne ja kindel variant suurema seltskonnaga (4 in) — igaüks leiab buffeest kohe lemmiku!',
+        url: 'https://www.siegreich.at/',
+        urlLabel: 'Koduleht & menüü ↗'
       },
       {
-        id: 'brandauer',
+        id: 'minhkhiem',
         category: 'dinner',
-        emoji: '🍺',
-        name: 'Brandauer Schlossbräu',
-        subtitle: 'Hubane õllerestoran · Am Platz 5 (2 min loomaaiast!)',
-        lat: 48.18584,
-        lon: 16.30096,
-        hours: '🟢 Avatud 365 päeva 10:00–24:00 (köök ~22:00)',
-        price: 'Pearoad ~13–25 € (väga suured portsud!)',
-        transit: '2 min jalgsi loomaaia Hietzingeri väravast & U4 Hietzingist',
-        desc: 'Mõnus, vaba ja kopsakate portsudega Viini pruulikoda-kõrts otse Schönbrunni servas. Hea valik perele, kui tahate kohe pärast loomaaeda ilma piduliku riietuseta sooja kõhutäit.',
+        emoji: '🍜',
+        name: 'Minh Khiem (851 m kodust!)',
+        subtitle: 'Autentne Vietnami Pho salapärl · Barawitzkagasse 34 (11 min jalgsi)',
+        lat: 48.24454,
+        lon: 16.36100,
+        hours: '🟢 Pühadel 11:00–22:00 (soovitatav enne helistada)',
+        price: 'Pho supp ~12–15 € · Eelroad ~5–7 €',
+        transit: '11 min jalgsi üle Heiligenstädter Brücke (851 m)',
+        desc: 'Kohalike suur salalemmik vanas hubases Viini Beisli ruumis — ilma üleliigse luksuseta, aga Viini ühe parima, pikalt keenud Vietnami Pho-supiga!',
         top3: [
-          '<strong>Ofenfrische Schweinsstelze (~19,50 €)</strong> — ahjuvärske krõbe seakoot hapukapsa ja knöödlitega',
-          '<strong>Hausgebeizte Spareribs / Ripperl (~24 €)</strong> — suures pannis maja marinaadis ribid 3 kastme ja ahjukartulitega',
-          '<strong>Wiener Schnitzel / Cordon Bleu (~12,90–17,50 €)</strong> — aus suur klassika koduse kartulisalatiga'
+          '<strong>Pho Bo / Pho Deluxe</strong> — rikkalik veiseliha Pho-supp lihapallide, veiselihaviilude ja värskete ürtidega',
+          '<strong>Värsked suverullid &amp; krõbedad kevadrullid</strong> — koduse maapähkli- ja kalakastmega',
+          '<strong>Pho Chay &amp; riisinuudlikausid</strong> — kergemad ja vürtsikad Vietnami klassikud'
         ],
-        tip: 'Suur saal = suurem tõenäosus saada laud ka lühikese etteteatamisega võrreldes Plachuttaga.',
-        url: 'https://www.bierig.at/brandauer-schlossbraeu/',
-        urlLabel: 'Menüü & info ↗'
+        tip: 'Ideaalne pärast jahedat päeva õues, kui ihkad üht tõeliselt kuuma ja kosutavat supikaussi!',
+        url: 'https://www.google.com/maps/search/?api=1&query=Minh+Khiem+Barawitzkagasse+34+Wien',
+        urlLabel: 'Vaata Mapsis & tel ↗'
       },
       {
-        id: 'lugeck',
+        id: 'vevi',
         category: 'dinner',
-        emoji: '🍽️',
-        name: 'Lugeck (Figlmüller)',
-        subtitle: 'Moodne Viini kõrts · Lugeck 4 (kesklinn, 5 min Peterskirchest)',
-        lat: 48.20970,
-        lon: 16.37515,
-        hours: '🟢 01.01 avatud 11:30–24:00',
-        price: 'Pearoad ~22–32 €',
-        transit: 'U4 Schwedenplatz (4 min jalgsi) või 5 min Peterskirchest',
-        desc: 'Kuulsa Figlmülleri perekonna stiilsem ja avaram restoran kesklinnas — sama legendaarne šnitslikvaliteet, aga parem veinikaart ja kergem lauda saada kui vanas kitsas Figlmülleris.',
+        emoji: '🌿',
+        name: 'Vevi 1200 (876 m kodust!)',
+        subtitle: 'Tipphinnanguga (9,5/10) vegan Vietnami köök · Leithastraße 21 (11 min jalgsi)',
+        lat: 48.23830,
+        lon: 16.37663,
+        hours: '🟢 Pühadel avatud 11:00–21:30',
+        price: 'Pearoad & kausid ~13–17 € · Eelroad ~6–8 €',
+        transit: '11 min jalgsi Forsthausgasse 11-st (876 m)',
+        desc: 'Kogu 20. linnaosa kõrgeima hinnanguga (TheFork 9,5/10) kaasaegne Vietnami restoran — 100% taimne menüü, aga nii maitseküllane, et kiidavad ka suured lihasõbrad.',
         top3: [
-          '<strong>Wiener Schnitzel (vasikalihast)</strong> — kuldne ja paberõhuke klassika kartuli-põldsalatiga',
-          '<strong>Beef Tartare (klassikaline või avokaadoga)</strong> — käsitsi hakitud, peetakse Viini üheks parimaks!',
-          '<strong>Ausgelöstes Backhendl</strong> — krõbe kondita praekana koorese kurgi-kartulisalatiga (+ magusaks Kaiserschmarren)'
+          '<strong>Aromaatne vegan Phở-supp</strong> — sügava maitsega vürtsikas puljong, riisinuudlid ja värsked ürdid',
+          '<strong>Suve- &amp; kevadrullid + aurutatud Dumplings</strong> — super värsked eelroad jagamiseks',
+          '<strong>Bún nuudlikausid, karrid &amp; värske mangosalat</strong> — krõbe tofu, röstitud pähklid ja laimikaste'
         ],
-        tip: 'Täiuslik enne 20:00 Minoritenkirche või 20:30 Peterskirche kontserti!',
-        url: 'https://www.lugeck.com/',
-        urlLabel: 'Broneeri laud ↗'
+        tip: 'Hea rahulik ja ilus interjöör, sobib suurepäraselt kergeks, värskeks uusaastaõhtusöögiks (köök sulgeb ~21:00–21:30).',
+        url: 'https://www.vevirestaurant.at/',
+        urlLabel: 'Menüü & broneerimine ↗'
       },
       {
-        id: 'bachhengl',
+        id: 'dacontessa',
         category: 'dinner',
-        emoji: '🍇',
-        name: 'Heuriger Alter Bach-Hengl',
-        subtitle: 'Ajalooline Grinzingi veinikõrts · Sandgasse 7–9',
-        lat: 48.25592,
-        lon: 16.34409,
-        hours: '🟢 01.01 kinnitatult 15:00–22:00 (köök kuni 22:00)',
-        price: 'Pearoad ~16–24 € · Oma vein ~4–5 €',
-        transit: 'U4 Heiligenstadt → buss 38A Grinzingi (~10 min) · 15 min kodust',
-        desc: 'Üks Grinzingi vanimaid veinikõrtse, mis alustab just 1. jaanuaril oma uut hooaega (kui pea kõik teised Grinzingi kõrtsid on suletud). Hubane puitinterjöör ja oma viinamägede vein.',
+        emoji: '🍕',
+        name: 'Da Contessa (908 m kodust!)',
+        subtitle: 'Pitsa, pasta & Viini klassika · Heiligenstädter Straße 84 (12 min jalgsi)',
+        lat: 48.25173,
+        lon: 16.36419,
+        hours: '🟢 Iga päev 11:00–23:00 (soe köök kuni 22:30!)',
+        price: 'Pitsa / pasta ~11–16 € · Šnitsel ~15–18 €',
+        transit: '12 min jalgsi (5 min U4 Heiligenstadtist · 908 m kodust)',
+        desc: 'Kõige hilisema köögiga (22:30) variant 1 km raadiuses — kui seltskonnas tahab üks pitsat/pastat ja teine klassikalist Austria šnitslit, saavad kõik ühest lauast oma soovi.',
         top3: [
-          '<strong>Gemischte warme Platte (suur soe vaagen jagamiseks)</strong> — valik seapraadi, kana, vorste, hapukapsast ja petersellikartuleid',
-          '<strong>Schweinsbraten / Backhendlsalat</strong> — klassikaline krõbeda kamaraga seapraad või krõbekana salat',
-          '<strong>Hausgemachter Apfel- või Topfenstrudel</strong> — kodune struudel vanillikastmega (+ oma Grinzingi Grüner Veltliner)'
+          '<strong>Kiviahjupitsad</strong> — klassikalised Diavola, Prosciutto, Quattro Formaggi (suured portsud)',
+          '<strong>Itaalia pasta</strong> — Carbonara, Bolognese või mereannipasta',
+          '<strong>Viini šnitsel &amp; Austria koduroad</strong> — kui tahad Euroopa/Austria klassikat Aasia asemel'
         ],
-        tip: 'Hea alternatiiv, kui Mayer am Pfarrplatz on täna õhtuks täis broneeritud!',
-        url: 'https://www.bach-hengl.at/',
-        urlLabel: 'Koduleht & laud ↗'
-      },
-      {
-        id: 'luftburg',
-        category: 'dinner',
-        emoji: '🍖',
-        name: 'Luftburg – Kolarik im Prater',
-        subtitle: '100% mahe Prateri legend · Waldsteingartenstraße 128',
-        lat: 48.21312,
-        lon: 16.40348,
-        hours: '🟢 01.01 avatud ~11:30–21:00',
-        price: 'Seakoot / pearoad ~19–29 €',
-        transit: '5 min jalgsi Prateri Riesenradist (U1/U2 Praterstern)',
-        desc: 'Maailma suurim 100% sertifitseeritud mahe-restoran otse Prateris — kui Schweizerhaus on talvel kinni, siis just Kolariku Luftburg hoiab talvel elus kuulsat Prateri krõbeda seakoodi traditsiooni!',
-        top3: [
-          '<strong>Original Kolarik Surstelze</strong> — legendaarne krõbeda kamaraga maheseakoot värskelt riivitud mädarõika ja sinepiga',
-          '<strong>Ikapiri Stelze</strong> — moodne hitt: krõbedad seakooditükid suurte salatilehtede, ürtide ja tšillimajoneesiga',
-          '<strong>Mahe Wiener Schnitzel või Stelzengröstl</strong> — kõrvale värske pruulikoja käsitööõlu'
-        ],
-        tip: 'Super kombo koos Prateri Wintermarkti ja Riesenrad vaaterattaga!',
-        url: 'https://kolarik.at/luftburg/',
-        urlLabel: 'Broneeri laud ↗'
+        tip: 'Parim hilisõhtune variant (soe köök 22:30-ni), kui jõuate linnast või kontserdilt alles kl 21 paiku tagasi!',
+        url: 'https://www.dacontessa-at.com/',
+        urlLabel: 'Menüü & kontakt ↗'
       },
 
       // === CONCERTS (4 confirmed playing Jan 1, 2027!) ===
@@ -1240,7 +1220,7 @@
 
     let favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
     let activeFilter = 'all';
-    let selectedId = 'mayer';
+    let selectedId = 'oji';
     let markers = {};
     let userMarker = null;
 
@@ -1304,6 +1284,16 @@
       attribution: '&copy; <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at / Stadt Wien</a>'
     }).addTo(map);
 
+    // 1 km walking radius circle around Forsthausgasse 11
+    L.circle([HOME_POS.lat, HOME_POS.lon], {
+      radius: 1000,
+      color: '#f59e0b',
+      weight: 2,
+      dashArray: '6 5',
+      fillColor: '#f59e0b',
+      fillOpacity: 0.08
+    }).addTo(map);
+
     // Home & Zoo anchor markers
     L.marker([HOME_POS.lat, HOME_POS.lon], {
       icon: L.divIcon({
@@ -1313,7 +1303,7 @@
         iconAnchor: [84, 12]
       }),
       zIndexOffset: 250
-    }).addTo(map).bindPopup('<div class="popup-title">🏠 Forsthausgasse 11, 1200 Wien</div><div class="popup-sub">Teie ööbimiskoht · 10 min Mayer am Pfarrplatzist</div>');
+    }).addTo(map).bindPopup('<div class="popup-title">🏠 Forsthausgasse 11, 1200 Wien</div><div class="popup-sub">Teie ööbimiskoht · Kollane ring = 1 km raadius</div>');
 
     L.marker([ZOO_POS.lat, ZOO_POS.lon], {
       icon: L.divIcon({
@@ -1326,7 +1316,9 @@
     }).addTo(map).bindPopup('<div class="popup-title">🐼 Tiergarten Schönbrunn</div><div class="popup-sub">Avatud täna 09:00–16:30 · U4 Hietzing</div>');
 
     function transitUrl(item) {
-      return `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}&travelmode=transit`;
+      const mode = item.category === 'dinner' ? 'walking' : 'transit';
+      const origin = item.category === 'dinner' ? `&origin=${HOME_POS.lat},${HOME_POS.lon}` : '';
+      return `https://www.google.com/maps/dir/?api=1${origin}&destination=${item.lat},${item.lon}&travelmode=${mode}`;
     }
 
     function makePinIcon(item) {
