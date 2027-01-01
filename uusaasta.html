@@ -77,7 +77,125 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
+      scroll-behavior: smooth;
       -webkit-font-smoothing: antialiased;
+    }
+
+    [id^="sec-"] { scroll-margin-top: 68px; }
+
+    /* Sticky Quick-Jump Section Nav */
+    .section-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+      align-items: center;
+      scrollbar-width: none;
+    }
+    .section-nav::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-pill:hover { border-color: var(--brand); }
+    .nav-pill.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-fg);
+    }
+
+    /* Mobile Map/List switcher */
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-btn.is-active {
+      background: var(--brand);
+      color: var(--brand-fg);
+    }
+    @media (min-width: 980px) {
+      .view-toggle { display: none; }
+    }
+    @media (max-width: 979px) {
+      .main-grid.view-list .map-card { display: none; }
+      .main-grid.view-map .list-card { display: none; }
+    }
+
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px 0;
+    }
+    .section-banner h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 14px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 1150;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .back-top.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
     }
 
     a { color: inherit; }
@@ -596,7 +714,7 @@
 <body>
   <div class="app-wrap">
     <!-- Header -->
-    <header class="card site-header">
+    <header class="card site-header" id="top">
       <div>
         <div class="badges-row">
           <span class="pill pill-royal">🥂 01.01.2027 (Reede) · Uusaastapäev Viinis</span>
@@ -617,6 +735,16 @@
         <button id="btn-theme" type="button" class="btn" aria-label="Vaheta heledat ja tumedat teemat" title="Vaheta teemat">🌗</button>
       </div>
     </header>
+
+    <!-- Sticky Section Quick-Jump Nav -->
+    <nav class="section-nav" aria-label="Kiirnavigatsioon sektsioonidesse">
+      <a class="nav-pill is-active" href="#sec-markets" data-nav="sec-markets">🎄 Turud (2)</a>
+      <a class="nav-pill" href="#sec-concerts" data-nav="sec-concerts">🎻 Kontserdid (4)</a>
+      <button type="button" class="nav-pill" data-nav-filter="dinner">🍽️ Õhtusöök (6)</button>
+      <button type="button" class="nav-pill" data-nav-filter="fun">🎡 Elamused (5)</button>
+      <a class="nav-pill" href="#sec-map" data-nav="sec-map">🗺️ Kaart</a>
+      <a class="nav-pill" href="#sec-combos" data-nav="sec-combos">✨ 3 Valmis kava</a>
+    </nav>
 
     <!-- Hero -->
     <section class="card nyd-hero" aria-label="1. jaanuari ülevaade">
@@ -648,16 +776,36 @@
       </div>
 
       <div class="hero-actions">
-        <button type="button" class="btn btn-gold" data-set-filter="concert">🎻 Kontserdid (4)</button>
-        <button type="button" class="btn btn-ghost" data-set-filter="dinner">🍽️ Õhtusöök &amp; Top 3 (6)</button>
-        <button type="button" class="btn btn-ghost" data-set-filter="fun">🎡 Elamused &amp; uisud (5)</button>
+        <a href="#sec-markets" class="btn btn-gold">🎄 Turud (2)</a>
+        <a href="#sec-concerts" class="btn btn-ghost">🎻 Kontserdid (4)</a>
+        <button type="button" class="btn btn-ghost" data-set-filter="dinner">🍽️ Õhtusöök (6)</button>
       </div>
     </section>
 
-    <!-- Confirmed Tonight's Concerts Schedule -->
-    <section class="card concert-strip" aria-label="Tänased uusaastakontserdid 01.01">
+    <!-- 1. Open Christmas / New Year Markets on Jan 1 -->
+    <section id="sec-markets" class="card concert-strip" aria-label="Täna 01.01 avatud jõulu- ja uusaastaturud">
       <div class="strip-head">
-        <span>🎻 Kinnitatud 1. jaanuari õhtukontserdid (klõpsa, et näha kaardil ja piletilinke)</span>
+        <span>🎄 1. Täna (01.01) AVATUD jõulu- ja uusaastaturud Viinis (ainult 2 turgu on veel lahti!)</span>
+        <span style="font-weight:600;color:var(--dinner);font-size:12px">🔴 Belvedere, Rathausplatz, Stephansplatz, Karlsplatz, Spittelberg, Am Hof &amp; Maria-Theresien-Platz on juba SULETUD!</span>
+      </div>
+      <div class="concert-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <button type="button" class="concert-tile" data-jump="neujahrsmarkt" style="border-color:var(--fun)">
+          <span class="concert-time" style="color:var(--fun)"><span>🟢 Avatud 10:00–19:00</span><span class="concert-price">5 min loomaaiast!</span></span>
+          <span class="concert-name">🎄 Schloss Schönbrunn — Jõulu- &amp; Uusaastaturg</span>
+          <span class="concert-sub">Otse lossi eesõuel (~90 müügimajakest): kuum punš, röstitud kastanid, käsitöö, tänavatoit &amp; elav muusika. Kuni 06.01!</span>
+        </button>
+        <button type="button" class="concert-tile" data-jump="prater" style="border-color:var(--fun)">
+          <span class="concert-time" style="color:var(--fun)"><span>🟢 Avatud 12:00–22:00</span><span class="concert-price">Õhtul kõige kauem!</span></span>
+          <span class="concert-name">🎡 Prater — Wintermarkt am Riesenradplatz</span>
+          <span class="concert-sub">Punšimajakesed, kuum tänavatoit, elav muusika laval + kõrval tuledesäras 1897. a Riesenrad vaateratas (kuni 22:15). Kuni 06.01!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Confirmed Tonight's Concerts Schedule -->
+    <section id="sec-concerts" class="card concert-strip" aria-label="Tänased uusaastakontserdid 01.01">
+      <div class="strip-head">
+        <span>🎻 2. Kinnitatud 1. jaanuari õhtukontserdid (klõpsa, et näha kaardil ja piletilinke)</span>
         <span style="font-weight:500;color:var(--muted);font-size:12px">Hinnad sõltuvad istekoha kategooriast</span>
       </div>
       <div class="concert-grid">
@@ -684,28 +832,8 @@
       </div>
     </section>
 
-    <!-- Open Christmas / New Year Markets on Jan 1 -->
-    <section class="card concert-strip" aria-label="Täna 01.01 avatud jõulu- ja uusaastaturud">
-      <div class="strip-head">
-        <span>🎄 Täna (01.01) AVATUD jõulu- ja uusaastaturud Viinis (ainult 2 turgu on veel lahti!)</span>
-        <span style="font-weight:600;color:var(--dinner);font-size:12px">🔴 Belvedere, Rathausplatz, Stephansplatz, Karlsplatz, Spittelberg, Am Hof &amp; Maria-Theresien-Platz on juba SULETUD!</span>
-      </div>
-      <div class="concert-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-        <button type="button" class="concert-tile" data-jump="neujahrsmarkt" style="border-color:var(--fun)">
-          <span class="concert-time" style="color:var(--fun)"><span>🟢 Avatud 10:00–19:00</span><span class="concert-price">5 min loomaaiast!</span></span>
-          <span class="concert-name">🎄 Schloss Schönbrunn — Jõulu- &amp; Uusaastaturg</span>
-          <span class="concert-sub">Otse lossi eesõuel (~90 müügimajakest): kuum punš, röstitud kastanid, käsitöö, tänavatoit &amp; elav muusika. Kuni 06.01!</span>
-        </button>
-        <button type="button" class="concert-tile" data-jump="prater" style="border-color:var(--fun)">
-          <span class="concert-time" style="color:var(--fun)"><span>🟢 Avatud 12:00–22:00</span><span class="concert-price">Õhtul kõige kauem!</span></span>
-          <span class="concert-name">🎡 Prater — Wintermarkt am Riesenradplatz</span>
-          <span class="concert-sub">Punšimajakesed, kuum tänavatoit, elav muusika laval + kõrval tuledesäras 1897. a Riesenrad vaateratas (kuni 22:15). Kuni 06.01!</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Filter Controls -->
-    <div class="card controls-bar">
+    <!-- 3. Filter Controls & Explore Map/List -->
+    <div id="sec-explore" class="card controls-bar">
       <nav aria-label="Kategooriate filter" class="filter-row">
         <button type="button" class="chip is-active" data-filter="all">Kõik (17)</button>
         <button type="button" class="chip" data-filter="dinner">🍽️ Õhtusöök &amp; Top 3 road (6)</button>
@@ -715,15 +843,20 @@
         <button type="button" class="chip" data-filter="museum">🖼️ Muuseumid (2)</button>
         <button type="button" class="chip" data-filter="fav">★ Meie valikud</button>
       </nav>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <div class="view-toggle" role="group" aria-label="Mobiilivaate valik">
+          <button type="button" class="view-btn is-active" data-view="both">Mõlemad</button>
+          <button type="button" class="view-btn" data-view="list">📋 Nimekiri</button>
+          <button type="button" class="view-btn" data-view="map">🗺️ Kaart</button>
+        </div>
         <button type="button" id="btn-locate" class="btn">🎯 Kus ma olen?</button>
         <button type="button" id="btn-reset-map" class="btn">🗺️ Kogu Viin</button>
       </div>
     </div>
 
     <!-- Main Map + List -->
-    <main class="main-grid">
-      <section class="card map-card" aria-label="1. jaanuari kaart">
+    <main class="main-grid" id="main-grid">
+      <section id="sec-map" class="card map-card" aria-label="1. jaanuari kaart">
         <div class="map-toolbar">
           <span><strong>Stadt Wien (basemap.at)</strong> · 🏠 Forsthausgasse 11 ja 🐼 Loomaaed on samuti kaardil</span>
           <span id="gps-status">GPS: ootel</span>
@@ -740,7 +873,11 @@
       <section class="card list-card" id="item-list" aria-label="Kohtade ja sündmuste nimekiri"></section>
     </main>
 
-    <!-- 3 Ready-Made Combo Evening Plans -->
+    <!-- 4. 3 Ready-Made Combo Evening Plans -->
+    <div id="sec-combos" class="section-banner">
+      <h2>✨ 3 valmis 1. jaanuari õhtukava (vali A, B või C)</h2>
+      <a href="#top" class="mini-btn">↑ Tagasi üles</a>
+    </div>
     <section class="combos-grid" aria-label="Valmis õhtuplaanide kombinatsioonid">
       <article class="card combo-card">
         <h2>👑 Variant A: Schönbrunn &amp; tipptasemel õhtusöök (0 kiirustamist)</h2>
@@ -775,6 +912,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <button id="btn-back-top" type="button" class="back-top" aria-label="Keri lehe algusesse">↑ Üles</button>
 
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -1334,17 +1472,70 @@
       else if (pts.length === 1) map.flyTo(pts[0], 14.5);
     }
 
+    function setMobileView(mode) {
+      const grid = document.getElementById('main-grid');
+      grid.classList.remove('view-list', 'view-map');
+      if (mode === 'list') grid.classList.add('view-list');
+      if (mode === 'map') grid.classList.add('view-map');
+      document.querySelectorAll('.view-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === mode));
+      if (mode !== 'list') setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    document.querySelectorAll('.view-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setMobileView(btn.dataset.view));
+    });
+
     document.querySelectorAll('.chip').forEach((btn) => {
       btn.addEventListener('click', () => setFilter(btn.dataset.filter));
     });
     document.querySelectorAll('[data-set-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         setFilter(btn.dataset.setFilter);
-        document.getElementById('item-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (window.innerWidth < 980) setMobileView('list');
+        document.getElementById('sec-explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    document.querySelectorAll('[data-nav-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setFilter(btn.dataset.navFilter);
+        if (window.innerWidth < 980) setMobileView('list');
+        document.querySelectorAll('.nav-pill').forEach((p) => p.classList.toggle('is-active', p === btn));
+        document.getElementById('sec-explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
     document.querySelectorAll('[data-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => selectItem(btn.dataset.jump, true));
+      btn.addEventListener('click', () => {
+        if (window.innerWidth < 980) setMobileView('both');
+        selectItem(btn.dataset.jump, true);
+        document.getElementById('sec-map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Active section highlight in sticky nav + back-to-top button
+    const navSections = ['sec-markets', 'sec-concerts', 'sec-map', 'sec-combos']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const link = document.querySelector(`.nav-pill[data-nav="${entry.target.id}"]`);
+            if (link) {
+              document.querySelectorAll('.nav-pill').forEach((p) => p.classList.toggle('is-active', p === link));
+              link.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+            }
+          }
+        });
+      }, { rootMargin: '-18% 0px -65% 0px', threshold: 0.05 });
+      navSections.forEach((sec) => obs.observe(sec));
+    }
+
+    const backTopBtn = document.getElementById('btn-back-top');
+    window.addEventListener('scroll', () => {
+      backTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+    }, { passive: true });
+    backTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     function fitAll() {
