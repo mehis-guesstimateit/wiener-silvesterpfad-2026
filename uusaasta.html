@@ -684,12 +684,33 @@
       </div>
     </section>
 
+    <!-- Open Christmas / New Year Markets on Jan 1 -->
+    <section class="card concert-strip" aria-label="Täna 01.01 avatud jõulu- ja uusaastaturud">
+      <div class="strip-head">
+        <span>🎄 Täna (01.01) AVATUD jõulu- ja uusaastaturud Viinis (ainult 2 turgu on veel lahti!)</span>
+        <span style="font-weight:600;color:var(--dinner);font-size:12px">🔴 Belvedere, Rathausplatz, Stephansplatz, Karlsplatz, Spittelberg, Am Hof &amp; Maria-Theresien-Platz on juba SULETUD!</span>
+      </div>
+      <div class="concert-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <button type="button" class="concert-tile" data-jump="neujahrsmarkt" style="border-color:var(--fun)">
+          <span class="concert-time" style="color:var(--fun)"><span>🟢 Avatud 10:00–19:00</span><span class="concert-price">5 min loomaaiast!</span></span>
+          <span class="concert-name">🎄 Schloss Schönbrunn — Jõulu- &amp; Uusaastaturg</span>
+          <span class="concert-sub">Otse lossi eesõuel (~90 müügimajakest): kuum punš, röstitud kastanid, käsitöö, tänavatoit &amp; elav muusika. Kuni 06.01!</span>
+        </button>
+        <button type="button" class="concert-tile" data-jump="prater" style="border-color:var(--fun)">
+          <span class="concert-time" style="color:var(--fun)"><span>🟢 Avatud 12:00–22:00</span><span class="concert-price">Õhtul kõige kauem!</span></span>
+          <span class="concert-name">🎡 Prater — Wintermarkt am Riesenradplatz</span>
+          <span class="concert-sub">Punšimajakesed, kuum tänavatoit, elav muusika laval + kõrval tuledesäras 1897. a Riesenrad vaateratas (kuni 22:15). Kuni 06.01!</span>
+        </button>
+      </div>
+    </section>
+
     <!-- Filter Controls -->
     <div class="card controls-bar">
       <nav aria-label="Kategooriate filter" class="filter-row">
         <button type="button" class="chip is-active" data-filter="all">Kõik (17)</button>
         <button type="button" class="chip" data-filter="dinner">🍽️ Õhtusöök &amp; Top 3 road (6)</button>
         <button type="button" class="chip" data-filter="concert">🎻 Kontserdid (4)</button>
+        <button type="button" class="chip" data-filter="market">🎄 Jõuluturud (2)</button>
         <button type="button" class="chip" data-filter="fun">🎡 Turud, uisud &amp; vaated (5)</button>
         <button type="button" class="chip" data-filter="museum">🖼️ Muuseumid (2)</button>
         <button type="button" class="chip" data-filter="fav">★ Meie valikud</button>
@@ -960,6 +981,7 @@
       {
         id: 'neujahrsmarkt',
         category: 'fun',
+        isMarket: true,
         emoji: '🎄',
         name: 'Neujahrsmarkt Schloss Schönbrunn & Gloriette',
         subtitle: 'Uusaastaturg & päikeseloojang · Schönbrunner Schloßstraße 47',
@@ -976,6 +998,7 @@
       {
         id: 'prater',
         category: 'fun',
+        isMarket: true,
         emoji: '🎡',
         name: 'Wiener Riesenrad & Wintermarkt (Prater)',
         subtitle: '1897. a vaateratas & talveturg · Riesenradplatz 1',
@@ -1196,6 +1219,7 @@
     function matchesFilter(item) {
       if (activeFilter === 'all') return true;
       if (activeFilter === 'fav') return favs.has(item.id);
+      if (activeFilter === 'market') return !!item.isMarket;
       return item.category === activeFilter;
     }
 
