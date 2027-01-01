@@ -676,6 +676,51 @@
     .combo-card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
     .combo-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
 
+    .oji-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 820px) {
+      .oji-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .oji-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .oji-col.is-spicy {
+      border-color: #ef4444;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.08), transparent 65%), var(--surface-2);
+    }
+    .oji-col h3 { margin: 0; font-size: 14px; font-weight: 800; }
+    .oji-subhead {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+    .oji-col.is-spicy .oji-subhead { color: #f87171; }
+    .oji-list {
+      margin: 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.6px;
+    }
+    .oji-price {
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -738,7 +783,8 @@
 
     <!-- Sticky Section Quick-Jump Nav -->
     <nav class="section-nav" aria-label="Kiirnavigatsioon sektsioonidesse">
-      <a class="nav-pill is-active" href="#sec-markets" data-nav="sec-markets">🎄 Turud (2)</a>
+      <a class="nav-pill is-active" href="#sec-oji" data-nav="sec-oji">🍣 Oji menüü &amp; 🌶️</a>
+      <a class="nav-pill" href="#sec-markets" data-nav="sec-markets">🎄 Turud (2)</a>
       <a class="nav-pill" href="#sec-concerts" data-nav="sec-concerts">🎻 Kontserdid (4)</a>
       <button type="button" class="nav-pill" data-nav-filter="dinner">🍽️ Õhtusöök ≤1 km (5)</button>
       <button type="button" class="nav-pill" data-nav-filter="fun">🎡 Elamused (5)</button>
@@ -779,6 +825,63 @@
         <a href="#sec-markets" class="btn btn-gold">🎄 Turud (2)</a>
         <a href="#sec-concerts" class="btn btn-ghost">🎻 Kontserdid (4)</a>
         <button type="button" class="btn btn-ghost" data-set-filter="dinner">🍽️ Õhtusöök ≤1 km (5)</button>
+      </div>
+    </section>
+
+    <!-- 0. Oji Izakaya Menu Picks & Spicy List -->
+    <section id="sec-oji" class="card concert-strip" aria-label="Oji Izakaya parimad ja vürtsikad road">
+      <div class="strip-head">
+        <span>🍣 Oji Japanese Izakaya — parimad &amp; 🌶️ vürtsikad road (506 m kodust · täna avatud kuni 22:00!)</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="tag tag-gold">⭐ 4,7 ★ (300+ arvustust)</span>
+          <a class="mini-btn" href="https://www.google.com/maps/dir/?api=1&amp;origin=48.24565,16.37237&amp;destination=48.24906,16.36785&amp;travelmode=walking" target="_blank" rel="noopener noreferrer">🚶 7 min kodust ↗</a>
+        </span>
+      </div>
+      <div class="oji-grid">
+        <div class="oji-col">
+          <h3>🏆 Parimad road (arvustuste &amp; menüü tipud)</h3>
+          <div class="oji-subhead">Jagamiseks lauale (Izakaya tapas)</div>
+          <ul class="oji-list">
+            <li><strong>Mixed Plate (2-le)</strong> <span class="oji-price">20,90 €</span> — 2× veisevarras mozzarellaga, 2× kanavarras, 2× tofu, 2× tempura-varras</li>
+            <li><strong>Takoyaki</strong> <span class="oji-price">7,50 €</span> — klassikalised kaheksajalapallid <em>Okonomi</em> kastme &amp; bonitoga <em>(lemmik!)</em></li>
+            <li><strong>Okonomi Gyoza</strong> <span class="oji-price">8,50 €</span> — krõbedad kanapelmeenid <em>(või praetud <strong>Tori Gyoza</strong> 6 tk 7,50 €)</em></li>
+            <li><strong>Kushiyaki Rindfleisch</strong> <span class="oji-price">7,90 €</span> — grillitud veiselihavardad sulava mozzarellaga</li>
+          </ul>
+          <div class="oji-subhead">Ramen &amp; soojad pearoad</div>
+          <ul class="oji-list">
+            <li><strong>Tonkotsu Ramen</strong> <span class="oji-price">17,40 €</span> — tummine kondipuljong, hautatud seakõht (<em>chashu</em>), muna, bambus</li>
+            <li><strong>Beef Shoyu Ramen</strong> <span class="oji-price">17,40 €</span> — sojapuljong hautatud veiselihaga <em>(kerge variant: <strong>Yuzu Shio Chicken</strong> 17,40 €)</em></li>
+            <li><strong>Enoki Beef Rolls</strong> <span class="oji-price">21,40 €</span> — enoki-seened veiseliharullides, teriyaki &amp; riis</li>
+          </ul>
+          <div class="oji-subhead">Parimad Special Rolls (8 tk) &amp; magus</div>
+          <ul class="oji-list">
+            <li><strong>Salmon Tartar Roll</strong> <span class="oji-price">16,90 €</span> — <em>enim kiidetud rull!</em> (avokaado, kurk, peal värske lõhetartar)</li>
+            <li><strong>Surf ’n Turf Roll</strong> <span class="oji-price">18,90 €</span> — krevett &amp; rukola, peal <em>Beef Carpaccio</em></li>
+            <li><strong>Dragon Roll</strong> <span class="oji-price">19,50 €</span> (tempura-krevett &amp; angerjas) · <strong>Crazy Salmon Roll</strong> <span class="oji-price">17,50 €</span> (leegitatud lõhe)</li>
+            <li><strong>Magusaks: Oji Variation</strong> <span class="oji-price">10,90 €</span> (banaan, kookospallid, mango-kleepuv riis, Mochi) · <strong>Asahi / Kirin</strong> õlu <span class="oji-price">4,80 €</span> · <strong>Ippai Lemon Sour</strong> <span class="oji-price">6,75 €</span></li>
+          </ul>
+        </div>
+
+        <div class="oji-col is-spicy">
+          <h3>🌶️ Vürtsikad &amp; särtsakad road (eraldi spikker)</h3>
+          <div class="oji-subhead">🔥 Päriselt vürtsikad / teravad</div>
+          <ul class="oji-list">
+            <li><strong>Tan Tan Ramen</strong> <span class="oji-price">17,40 €</span> — <em>#1 vürtsikas pearoog!</em> Maapähkli-tšillipuljong, terav hakkliha, ramennuudlid, marineeritud muna, mais, idud</li>
+            <li><strong>Kimchi</strong> <span class="oji-price">7,50 €</span> — terav fermenteeritud Hiina kapsas <em>(või kuum <strong>Kimchi Tofu supp</strong> 5,90 €)</em></li>
+            <li><strong>Black Pepper Beef</strong> <span class="oji-price">21,40 €</span> — veisefilee kuubikud särtsakas musta pipra kastmes riisiga</li>
+          </ul>
+          <div class="oji-subhead">🌶️ Mõnusa vürtsika särtsuga (Spicy Mayo / Chili / Kimchi / Karri)</div>
+          <ul class="oji-list">
+            <li><strong>Spicy Tuna Roll (8 tk)</strong> <span class="oji-price">15,90 €</span> — tuunikala, peal <em>spicy mayo</em> &amp; leegitatud lõhe</li>
+            <li><strong>Crunchy Spicy Tuna Roll (8 tk)</strong> <span class="oji-price">16,90 €</span> — krõbe vürtsikas tuunikala-avokaadorull</li>
+            <li><strong>Samurai Inside Out Roll (8 tk)</strong> <span class="oji-price">14,50 €</span> — frititud lõhe &amp; kurk, peal teriyaki &amp; <em>spicy mayo</em></li>
+            <li><strong>Tori Karaage</strong> <span class="oji-price">8,50 €</span> — krõbe Jaapani kana <strong>tšillimajoneesiga</strong></li>
+            <li><strong>Crunchy Tako</strong> <span class="oji-price">10,90 €</span> · <strong>Ebi Furai</strong> <span class="oji-price">8,20 €</span> · <strong>Tempura Spieße</strong> <span class="oji-price">7,20 €</span> — krõbe kaheksajalg / krevetid / vardad <strong>spicy mayo</strong>-ga <em>(ka <strong>Oktopus Salat</strong> 12,90 €)</em></li>
+            <li><strong>Yakisoba *spicy mayo*-ga:</strong> <strong>Karaage</strong> <span class="oji-price">16,40 €</span> · <strong>Tempura</strong> <span class="oji-price">17,40 €</span> · <strong>Kakiage</strong> <span class="oji-price">17,40 €</span></li>
+            <li><strong>Don-riisikausid kimchiga:</strong> <strong>Karaage Don</strong> <span class="oji-price">15,40 €</span> · <strong>Chashu Don</strong> <span class="oji-price">15,40 €</span> · <strong>Sake Don</strong> <span class="oji-price">17,40 €</span></li>
+            <li><strong>Jaapani karri (soojalt vürtsikas):</strong> <strong>Curry Karaage / Chashu Udon</strong> <span class="oji-price">18,40 €</span> · <strong>Kare Raisu</strong> kana/krevetiga <span class="oji-price">18,00 €</span></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -1510,7 +1613,7 @@
     });
 
     // Active section highlight in sticky nav + back-to-top button
-    const navSections = ['sec-markets', 'sec-concerts', 'sec-map', 'sec-combos']
+    const navSections = ['sec-oji', 'sec-markets', 'sec-concerts', 'sec-map', 'sec-combos']
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     if ('IntersectionObserver' in window) {
