@@ -28,6 +28,14 @@
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" }
         ]
+      },
+      {
+        "source": "**/*.gpx",
+        "headers": [
+          { "key": "Content-Type", "value": "application/gpx+xml; charset=utf-8" },
+          { "key": "Content-Disposition", "value": "attachment" },
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
       }
     ]
   }
